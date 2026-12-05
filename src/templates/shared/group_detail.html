@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>{{ group.name }} - FinPact</title>
+  <style>
+    body { font-family: Arial, sans-serif; max-width: 800px; margin: 30px auto; padding: 0 15px; }
+    table { width: 100%; border-collapse: collapse; margin-top: 10px; }
+    th, td { border-bottom: 1px solid #ddd; padding: 8px; text-align: left; vertical-align: top; }
+    .btn { background: #2c7be5; color: #fff; padding: 8px 14px; border: 0; border-radius: 4px; text-decoration: none; cursor: pointer; }
+    .btn-small { background: #28a745; color: #fff; padding: 4px 10px; border: 0; border-radius: 4px; cursor: pointer; }
+    .msg { padding: 8px 12px; border-radius: 4px; }
+    .success { background: #d4edda; } .danger { background: #f8d7da; }
+    .paid { color: #28a745; } .unpaid { color: #c0392b; }
+    .muted { color: #777; font-size: 0.9em; }
+    form.inline { display: inline; }
+  </style>
+</head>
+<body>
+  <p><a href="{{ url_for('shared_expenses.groups') }}">&larr; All groups</a></p>
+  <h1>{{ group.name }}</h1>
+  <p class="muted">
+    Members: {{ group.member_list | join(', ') }}<br>
+    Created by {{ group.created_by }} | Total spent: {{ "%.2f"|format(group.total_spent) }} EGP
+  </p>
+  {% with messages = get_flashed_messages(with_categories=true) %}
+    {% for category, message in messages %}
+      <p class="msg {{ category }}">{{ message }}</p>
+    {% endfor %}
+  {% endwith %}
+  <h2>Who owes whom</h2>
+  {% if balances %}
+    <table>
+      {% for item in balances %}
+      <tr>
+        <td><strong>{{ item.debtor }}</strong> owes <strong>{{ item.creditor }}</strong></td>
+        <td>{{ "%.2f"|format(item.amount) }} EGP</td>
+        <td>
+          <form class="inline" method="POST" action="{{ url_for('shared_expenses.settle', group_id=group.id) }}">
+            <input type="hidden" name="csrf_token" value="{{ settle_form.csrf_token._value() }}">
+            <input type="hidden" name="debtor" value="{{ item.debtor }}">
+            <input type="hidden" name="creditor" value="{{ item.creditor }}">
+            <button type="submit" class="btn-small">Mark as settled</button>
+          </form>
+        </td>
+      </tr>
+      {% endfor %}
+    </table>
+  {% else %}
+    <p>Everyone is settled up.</p>
+  {% endif %}
+
+  <h2>Expenses</h2>
+  <a class="btn" href="{{ url_for('shared_expenses.add_expense', group_id=group.id) }}">+ Add expense</a>
+  {% if group.expenses %}
+    <table>
+      <tr><th>Date</th><th>Title</th><th>Paid by</th><th>Amount</th><th>Shares</th></tr>
+      {% for expense in group.expenses %}
+      <tr>
+        <td>{{ expense.date.strftime('%Y-%m-%d') }}</td>
+        <td>
+          {{ expense.title }}
+          {% if expense.description %}<br><span class="muted">{{ expense.description }}</span>{% endif %}
+        </td>
+        <td>{{ expense.paid_by }}</td>
+        <td>{{ "%.2f"|format(expense.amount) }} EGP</td>
+        <td>
+          {% for split in expense.splits %}
+            {{ split.member_name }}: {{ "%.2f"|format(split.share_amount) }}
+            {% if split.is_paid %}<span class="paid">(paid)</span>{% else %}<span class="unpaid">(owes)</span>{% endif %}<br>
+          {% endfor %}
+        </td>
+      </tr>
+      {% endfor %}
+    </table>
+  {% else %}
+    <p>No expenses yet.</p>
+  {% endif %}
+</body>
+</html>
