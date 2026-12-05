@@ -22,9 +22,11 @@ def create_app(config_class=Config):
     from controllers.expenses import expenses_bp
     from controllers.shared import shared_bp
 
+    from controllers.shared_expenses import shared_expenses_bp
     app.register_blueprint(auth_bp)
     app.register_blueprint(expenses_bp)
     app.register_blueprint(shared_bp)
+    app.register_blueprint(shared_expenses_bp)
     app.register_blueprint(dashboard_bp)
 
     @app.errorhandler(403)
