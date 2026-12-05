@@ -22,9 +22,11 @@ def create_app(config_class=Config):
     from controllers.expenses import expenses_bp
     from controllers.shared import shared_bp
 
+    from controllers.shared_expenses import shared_expenses_bp
     app.register_blueprint(auth_bp)
     app.register_blueprint(expenses_bp)
     app.register_blueprint(shared_bp)
+    app.register_blueprint(shared_expenses_bp)
     app.register_blueprint(dashboard_bp)
 
     @app.errorhandler(403)
@@ -39,7 +41,8 @@ def create_app(config_class=Config):
     def server_error(_error):
         db.session.rollback()
         return render_template("errors/500.html"), 500
-
+    with app.app_context():
+        db.create_all()
     return app
 
 

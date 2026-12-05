@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Add Expense - {{ group.name }}</title>
+  <style>
+    body { font-family: Arial, sans-serif; max-width: 600px; margin: 30px auto; padding: 0 15px; }
+    label { display: block; margin-top: 12px; font-weight: bold; }
+    input[type=text], input[type=number], input[type=date], select, textarea { width: 100%; padding: 6px; box-sizing: border-box; }
+    ul { list-style: none; padding-left: 0; }
+    ul label { display: inline; font-weight: normal; }
+    .btn { background: #2c7be5; color: #fff; padding: 8px 14px; border: 0; border-radius: 4px; cursor: pointer; }
+    .error { color: #c0392b; font-size: 0.9em; }
+  </style>
+</head>
+<body>
+  <p><a href="{{ url_for('shared_expenses.group_detail', group_id=group.id) }}">&larr; Back to {{ group.name }}</a></p>
+  <h1>Add expense</h1>
+  <form method="POST">
+    {{ form.hidden_tag() }}
+    {{ form.title.label }}
+    {{ form.title() }}
+    {% for error in form.title.errors %}<div class="error">{{ error }}</div>{% endfor %}
+    {{ form.amount.label }}
+    {{ form.amount(step="0.01") }}
+    {% for error in form.amount.errors %}<div class="error">{{ error }}</div>{% endfor %}
+    {{ form.paid_by.label }}
+    {{ form.paid_by() }}
+    {% for error in form.paid_by.errors %}<div class="error">{{ error }}</div>{% endfor %}
+    {{ form.date.label }}
+    {{ form.date() }}
+    {% for error in form.date.errors %}<div class="error">{{ error }}</div>{% endfor %}
+    {{ form.split_with.label }}
+    {{ form.split_with() }}
+    {% for error in form.split_with.errors %}<div class="error">{{ error }}</div>{% endfor %}
+    {{ form.description.label }}
+    {{ form.description(rows=3) }}
+    {% for error in form.description.errors %}<div class="error">{{ error }}</div>{% endfor %}
+    <p>{{ form.submit(class="btn") }}</p>
+  </form>
+</body>
+</html>
