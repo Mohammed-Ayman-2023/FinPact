@@ -1,0 +1,10 @@
+/* FinPact styles on top of Bootstrap 5. Owner: Mohammed Ayman */
+.bg-finpact { background: #1f4e79; }
+.btn-primary { background-color: #1f4e79; border-color: #1f4e79; }
+.btn-primary:hover, .btn-primary:focus { background-color: #173b5c; border-color: #173b5c; }
+.btn-outline-primary { color: #1f4e79; border-color: #1f4e79; }
+.btn-outline-primary:hover { background-color: #1f4e79; border-color: #1f4e79; }
+a { color: #1f4e79; }
+.page-item.active .page-link { background-color: #1f4e79; border-color: #1f4e79; }
+.card { border-radius: .75rem; }
+.share-input { max-width: 10rem; }

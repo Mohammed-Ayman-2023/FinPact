@@ -1,0 +1,74 @@
+{# FR-06 history + FR-08 filters (VIEW). Owner: Mohammed Ayman. Edit/Delete buttons link to Jumana's FR-04/FR-05 pages #}
+{% extends "base.html" %}
+{% block title %}My expenses{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <h1 class="h3 mb-0">My expenses</h1>
+  <a class="btn btn-primary" href="{{ url_for('expenses.add_expense') }}"><i class="bi bi-plus-lg"></i> Add expense</a>
+</div>
+
+<form method="get" class="card card-body shadow-sm mb-3" id="filters">
+  <div class="row g-2 align-items-end">
+    <div class="col-md-3">{{ form.q.label(class="form-label small") }}{{ form.q(class="form-control", placeholder="Search description") }}</div>
+    <div class="col-md-3">{{ form.categories.label(class="form-label small") }}{{ form.categories(class="form-select", size=4) }}</div>
+    <div class="col-6 col-md-2">{{ form.date_from.label(class="form-label small") }}{{ form.date_from(class="form-control" ~ (" is-invalid" if form.date_from.errors else "")) }}</div>
+    <div class="col-6 col-md-2">{{ form.date_to.label(class="form-label small") }}{{ form.date_to(class="form-control" ~ (" is-invalid" if form.date_to.errors else "")) }}
+      {% for e in form.date_to.errors %}<div class="invalid-feedback">{{ e }}</div>{% endfor %}</div>
+    <div class="col-6 col-md-1">{{ form.min_amount.label(class="form-label small") }}{{ form.min_amount(class="form-control", type="number", step="0.01") }}</div>
+    <div class="col-6 col-md-1">{{ form.max_amount.label(class="form-label small") }}{{ form.max_amount(class="form-control" ~ (" is-invalid" if form.max_amount.errors else ""), type="number", step="0.01") }}
+      {% for e in form.max_amount.errors %}<div class="invalid-feedback">{{ e }}</div>{% endfor %}</div>
+  </div>
+  <div class="mt-2 d-flex gap-2">
+    <button class="btn btn-outline-primary btn-sm" type="submit"><i class="bi bi-search"></i> Search</button>
+    <a class="btn btn-link btn-sm" href="{{ url_for('history.index') }}">Clear filters</a>
+  </div>
+</form>
+
+<p class="text-muted" id="summary">
+  {% if filtering %}
+    {% if count %}{{ count }} expense{{ "s" if count != 1 }} found · total {{ total|money }}{% else %}No results found{% endif %}
+  {% else %}
+    {{ count }} expense{{ "s" if count != 1 }} · total {{ total|money }}
+  {% endif %}
+</p>
+
+{% if pagination.items %}
+<div class="card shadow-sm"><div class="table-responsive">
+<table class="table table-hover align-middle mb-0">
+  <thead class="table-light"><tr><th>Date</th><th>Category</th><th>Description</th><th class="text-end">Amount</th><th class="text-end">Actions</th></tr></thead>
+  <tbody>
+  {% for e in pagination.items %}
+    <tr>
+      <td>{{ e.date.strftime('%d %b %Y') }}</td>
+      <td><span class="badge text-bg-secondary">{{ e.category.name }}</span></td>
+      <td>{{ e.description or '' }}</td>
+      <td class="text-end">{{ e.amount|money }}</td>
+      <td class="text-end text-nowrap">
+        <a class="btn btn-sm btn-outline-secondary" href="{{ url_for('expenses.edit_expense', expense_id=e.expenseId) }}">Edit</a>
+        <a class="btn btn-sm btn-outline-danger" href="{{ url_for('expenses.confirm_delete_expense', expense_id=e.expenseId) }}">Delete</a>
+      </td>
+    </tr>
+  {% endfor %}
+  </tbody>
+</table>
+</div></div>
+
+{% if pagination.pages > 1 %}
+<nav class="mt-3"><ul class="pagination justify-content-center">
+  <li class="page-item {% if not pagination.has_prev %}disabled{% endif %}"><a class="page-link" href="{{ url_for('history.index', page=pagination.prev_num, **link_args) }}">Previous</a></li>
+  {% for p in pagination.iter_pages() %}
+    {% if p %}<li class="page-item {% if p == pagination.page %}active{% endif %}"><a class="page-link" href="{{ url_for('history.index', page=p, **link_args) }}">{{ p }}</a></li>
+    {% else %}<li class="page-item disabled"><span class="page-link">…</span></li>{% endif %}
+  {% endfor %}
+  <li class="page-item {% if not pagination.has_next %}disabled{% endif %}"><a class="page-link" href="{{ url_for('history.index', page=pagination.next_num, **link_args) }}">Next</a></li>
+</ul></nav>
+{% endif %}
+
+{% elif not filtering %}
+<div class="text-center py-5 card shadow-sm">
+  <p class="fs-5 mb-2">No expenses recorded yet</p>
+  <a href="{{ url_for('expenses.add_expense') }}">Add your first expense</a>
+</div>
+{% endif %}
+
+{% endblock %}
