@@ -1,0 +1,10 @@
+{# Form helpers shared by all pages. Owner: Mohammed Ayman #}
+{% macro field(f, type=None, help=None) %}
+<div class="mb-3">
+  {{ f.label(class="form-label") }}
+  {% set cls = "form-select" if f.type in ["SelectField", "SelectMultipleField"] else "form-control" %}
+  {{ f(class=cls ~ (" is-invalid" if f.errors else ""), **({"type": type} if type else {})) }}
+  {% for e in f.errors %}<div class="invalid-feedback">{{ e }}</div>{% endfor %}
+  {% if help %}<div class="form-text">{{ help }}</div>{% endif %}
+</div>
+{% endmacro %}
