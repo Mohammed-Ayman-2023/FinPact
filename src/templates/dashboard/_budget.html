@@ -1,0 +1,49 @@
+
+<div class="card shadow-sm mb-4">
+    <div class="card-body">
+
+        <h5 class="card-title">Monthly Budget</h5>
+
+        {% if budget_usage.budget %}
+
+            <h4>
+                EGP {{ "%.2f"|format(budget_usage.spent) }}
+                /
+                EGP {{ "%.2f"|format(budget_usage.budget.totalAmount) }}
+            </h4>
+
+            <p>Usage: {{ budget_usage.percent }}%</p>
+
+            {% if budget_usage.state == "Exceeded" %}
+                <span class="badge bg-danger">Exceeded</span>
+            {% elif budget_usage.state == "Warning" %}
+                <span class="badge bg-warning text-dark">Warning</span>
+            {% else %}
+                <span class="badge bg-success">Normal</span>
+            {% endif %}
+
+            {% if budget_usage.remaining < 0 %}
+                <p class="text-danger mt-2">
+                    Over budget by EGP
+                    {{ "%.2f"|format(-budget_usage.remaining) }}
+                </p>
+            {% else %}
+                <p class="text-success mt-2">
+                    Remaining: EGP
+                    {{ "%.2f"|format(budget_usage.remaining) }}
+                </p>
+            {% endif %}
+
+        {% else %}
+
+            <p>No budget set for this month.</p>
+
+        {% endif %}
+
+        <a href="{{ url_for('budgets.index') }}"
+           class="btn btn-outline-primary">
+            View Budget
+        </a>
+
+    </div>
+</div>

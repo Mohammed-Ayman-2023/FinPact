@@ -1,0 +1,162 @@
+
+{% extends "base.html" %}
+
+{% block title %}Category Limits - FinPact{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2>Category Limits - {{ budget.period }}</h2>
+
+        <a href="{{ url_for('budgets.index', period=budget.period) }}"
+           class="btn btn-outline-secondary">
+            Back to Budget
+        </a>
+    </div>
+
+    {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+            {% for category, message in messages %}
+                <div class="alert alert-{{ category }} alert-dismissible fade show"
+                     role="alert">
+                    {{ message }}
+
+                    <button type="button"
+                            class="btn-close"
+                            data-bs-dismiss="alert"
+                            aria-label="Close">
+                    </button>
+                </div>
+            {% endfor %}
+        {% endif %}
+    {% endwith %}
+
+    <div class="alert alert-info">
+        Monthly Budget:
+        <strong>EGP {{ "%.2f"|format(budget.totalAmount) }}</strong>
+        <br>
+
+        Current Category Limits:
+        <strong>EGP {{ "%.2f"|format(budget.limits_total()) }}</strong>
+        <br>
+
+        Available:
+        <strong>
+            EGP {{ "%.2f"|format(
+                budget.totalAmount - budget.limits_total()
+            ) }}
+        </strong>
+    </div>
+
+    <div class="card shadow-sm mb-4">
+        <div class="card-body">
+
+            <h5>Add or Update Category Limit</h5>
+
+            <form method="POST">
+                {{ form.hidden_tag() }}
+
+                <div class="mb-3">
+                    {{ form.categoryId.label(class="form-label") }}
+
+                    {{ form.categoryId(
+                        class="form-select",
+                        required=true
+                    ) }}
+
+                    {% for error in form.categoryId.errors %}
+                        <div class="text-danger small">
+                            {{ error }}
+                        </div>
+                    {% endfor %}
+                </div>
+
+                <div class="mb-3">
+                    {{ form.limitAmount.label(class="form-label") }}
+
+                    {{ form.limitAmount(
+                        class="form-control",
+                        step="0.01",
+                        min="0.01",
+                        max="1000000",
+                        required=true
+                    ) }}
+
+                    {% for error in form.limitAmount.errors %}
+                        <div class="text-danger small">
+                            {{ error }}
+                        </div>
+                    {% endfor %}
+                </div>
+
+                {{ form.submit(class="btn btn-primary") }}
+            </form>
+
+        </div>
+    </div>
+
+    <h4>Existing Category Limits</h4>
+
+    {% if budget.category_limits %}
+
+        <div class="table-responsive">
+            <table class="table table-bordered table-striped">
+
+                <thead>
+                    <tr>
+                        <th>Category</th>
+                        <th>Limit Amount</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    {% for limit in budget.category_limits %}
+
+                        <tr>
+                            <td>{{ limit.category.name }}</td>
+
+                            <td>
+                                EGP {{ "%.2f"|format(limit.limitAmount) }}
+                            </td>
+
+                            <td>
+                                <form method="POST"
+                                      action="{{ url_for(
+                                          'budgets.delete_limit',
+                                          period=budget.period,
+                                          limit_id=limit.limitId
+                                      ) }}"
+                                      onsubmit="return confirm('Remove this category limit?');">
+
+                                    <input
+                                        type="hidden"
+                                        name="csrf_token"
+                                        value="{{ csrf_token() }}"
+                                    >
+
+                                    <button type="submit"
+                                            class="btn btn-danger btn-sm">
+                                        Remove
+                                    </button>
+                                </form>
+                            </td>
+                        </tr>
+
+                    {% endfor %}
+                </tbody>
+
+            </table>
+        </div>
+
+    {% else %}
+
+        <div class="alert alert-info">
+            No category limits have been added yet.
+        </div>
+
+    {% endif %}
+
+</div>
+{% endblock %}

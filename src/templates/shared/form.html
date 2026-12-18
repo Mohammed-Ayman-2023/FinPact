@@ -1,0 +1,92 @@
+{# FR-09 create/edit, FR-10 participant picker, FR-11 split (VIEW). Owner: Haneen Abd El-Karim Mohamed #}
+{% extends "base.html" %}{% from "_macros.html" import field %}
+{% block title %}{{ title }}{% endblock %}
+{% block content %}
+<div class="row justify-content-center"><div class="col-lg-8">
+<div class="card shadow-sm"><div class="card-body p-4">
+  <h1 class="h4 mb-3">{{ title }}</h1>
+  <form method="post" novalidate id="sharedForm">
+    {{ form.hidden_tag() }}
+    <div class="row">
+      <div class="col-md-7">{{ field(form.title) }}</div>
+      <div class="col-md-5">
+        <div class="mb-3">
+          {{ form.totalAmount.label(class="form-label") }}
+          <div class="input-group has-validation">
+            {{ form.totalAmount(class="form-control" ~ (" is-invalid" if form.totalAmount.errors else ""), type="number", step="0.01", min="0.01", id="totalAmount") }}
+            <span class="input-group-text">EGP</span>
+            {% for e in form.totalAmount.errors %}<div class="invalid-feedback">{{ e }}</div>{% endfor %}
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="row">
+      <div class="col-md-5">{{ field(form.date) }}</div>
+      <div class="col-md-7">{{ field(form.description) }}</div>
+    </div>
+
+    <h2 class="h6 mt-2">Participants <span class="text-muted small">(2 to 20, you included)</span></h2>
+    {% if not editing %}
+    <div class="input-group mb-2">
+      <input type="email" class="form-control" id="lookupEmail" placeholder="Friend's exact email">
+      <button class="btn btn-outline-primary" type="button" id="lookupBtn">Add</button>
+    </div>
+    <div class="small mb-2" id="lookupMsg"></div>
+    {% else %}
+    <p class="small text-muted">Add or remove people from the shared expense page.</p>
+    {% endif %}
+
+    <div class="mb-2">
+      {% for choice in form.split_mode %}
+      <div class="form-check form-check-inline">{{ choice(class="form-check-input split-mode") }}{{ choice.label(class="form-check-label") }}</div>
+      {% endfor %}
+    </div>
+
+    <ul class="list-group mb-2" id="participantList">
+      <li class="list-group-item d-flex justify-content-between align-items-center" data-user="{{ current_user.userId if not editing else bill.creatorId }}">
+        <span><i class="bi bi-person-fill"></i> {{ current_user.name if not editing else bill.creator.name }} <span class="badge text-bg-light">creator</span></span>
+        {% set cid = current_user.userId if not editing else bill.creatorId %}
+        <span class="d-flex gap-2">
+          <input class="form-control form-control-sm share-input custom-only" type="number" step="0.01" min="0.01"
+                 name="share_{{ cid }}" value="{{ custom.get(cid) if custom.get(cid) is not none else '' }}" placeholder="Share">
+          {% if not editing %}<span class="btn btn-sm invisible" aria-hidden="true">&times;</span>{% endif %}
+        </span>
+      </li>
+      {% for u in others %}
+      <li class="list-group-item d-flex justify-content-between align-items-center" data-user="{{ u.userId }}">
+        <span><i class="bi bi-person"></i> {{ u.name }}</span>
+        <span class="d-flex gap-2">
+          {% if not editing %}<input type="hidden" name="participant_ids" value="{{ u.userId }}">{% endif %}
+          <input class="form-control form-control-sm share-input custom-only" type="number" step="0.01" min="0.01"
+                 name="share_{{ u.userId }}" value="{{ custom.get(u.userId) if custom.get(u.userId) is not none else '' }}" placeholder="Share">
+          {% if not editing %}<button type="button" class="btn btn-sm btn-outline-danger remove-participant" aria-label="Remove">&times;</button>{% endif %}
+        </span>
+      </li>
+      {% endfor %}
+    </ul>
+    <p class="small custom-only" id="remainingLine"></p>
+
+    {% if not editing %}
+    <div class="mb-3">
+      <label class="form-label" for="paid_by">Paid by (optional)</label>
+      <select class="form-select" name="paid_by" id="paid_by">
+        <option value="">Nobody yet</option>
+        <option value="{{ current_user.userId }}" {% if paid_by == current_user.userId %}selected{% endif %}>{{ current_user.name }}</option>
+        {% for u in others %}<option value="{{ u.userId }}" {% if paid_by == u.userId %}selected{% endif %}>{{ u.name }}</option>{% endfor %}
+      </select>
+      <div class="form-text">If someone paid the whole bill, a payment for the full amount is recorded for them.</div>
+    </div>
+    {% endif %}
+
+    <div class="d-flex gap-2">
+      {{ form.submit(class="btn btn-primary") }}
+      <a class="btn btn-outline-secondary" href="{{ url_for('shared_expenses.detail', shared_id=bill.sharedExpenseId) if editing else url_for('shared_expenses.index') }}">Cancel</a>
+    </div>
+  </form>
+</div></div>
+</div></div>
+{% endblock %}
+{% block scripts %}
+<script>window.FINPACT_LOOKUP_URL = "{{ url_for('shared_expenses.lookup') }}";</script>
+<script src="{{ url_for('static', filename='js/shared_form.js') }}"></script>
+{% endblock %}
