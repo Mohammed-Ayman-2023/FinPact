@@ -1,0 +1,54 @@
+
+{% extends "base.html" %}
+
+{% block content %}
+<h2>Add Recurring Monthly Expense</h2>
+
+<form method="POST">
+    {{ form.hidden_tag() }}
+
+    <p>
+        {{ form.amount.label }}
+        {{ form.amount() }}
+        {% for error in form.amount.errors %}
+        <span>{{ error }}</span>
+        {% endfor %}
+    </p>
+
+    <p>
+        {{ form.categoryId.label }}
+        {{ form.categoryId() }}
+        {% for error in form.categoryId.errors %}
+        <span>{{ error }}</span>
+        {% endfor %}
+    </p>
+
+    <p>
+        {{ form.description.label }}
+        {{ form.description() }}
+        {% for error in form.description.errors %}
+        <span>{{ error }}</span>
+        {% endfor %}
+    </p>
+
+    <p>
+        {{ form.dayOfMonth.label }}
+        {{ form.dayOfMonth() }}
+        {% for error in form.dayOfMonth.errors %}
+        <span>{{ error }}</span>
+        {% endfor %}
+    </p>
+
+    <p>
+        {{ form.startPeriod.label }}
+        {{ form.startPeriod(placeholder="YYYY-MM") }}
+        {% for error in form.startPeriod.errors %}
+        <span>{{ error }}</span>
+        {% endfor %}
+    </p>
+
+    {{ form.submit() }}
+</form>
+
+<a href="{{ url_for('recurring.index') }}">Back</a>
+{% endblock %}

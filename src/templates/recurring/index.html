@@ -1,0 +1,60 @@
+
+{% extends "base.html" %}
+
+{% block content %}
+<h2>Recurring Monthly Expenses</h2>
+
+<a href="{{ url_for('recurring.add') }}">Add Recurring Expense</a>
+
+{% if items %}
+<table>
+    <thead>
+        <tr>
+            <th>Amount</th>
+            <th>Category</th>
+            <th>Description</th>
+            <th>Day</th>
+            <th>Start Month</th>
+            <th>Status</th>
+            <th>Actions</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for item in items %}
+        <tr>
+            <td>{{ "%.2f"|format(item.amount) }}</td>
+            <td>{{ item.category.name }}</td>
+            <td>{{ item.description or "-" }}</td>
+            <td>{{ item.dayOfMonth }}</td>
+            <td>{{ item.startPeriod }}</td>
+            <td>{{ "Active" if item.isActive else "Paused" }}</td>
+            <td>
+                {% if item.isActive %}
+                <form method="POST"
+                      action="{{ url_for('recurring.pause', recurring_id=item.recurringId) }}">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                    <button type="submit">Pause</button>
+                </form>
+                {% else %}
+                <form method="POST"
+                      action="{{ url_for('recurring.resume', recurring_id=item.recurringId) }}">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                    <button type="submit">Resume</button>
+                </form>
+                {% endif %}
+
+                <form method="POST"
+                      action="{{ url_for('recurring.delete', recurring_id=item.recurringId) }}"
+                      onsubmit="return confirm('Delete this recurring expense? Existing expenses will remain.');">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                    <button type="submit">Delete</button>
+                </form>
+            </td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+{% else %}
+<p>You have no recurring expenses yet.</p>
+{% endif %}
+{% endblock %}
