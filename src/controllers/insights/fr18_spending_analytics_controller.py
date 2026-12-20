@@ -1,4 +1,8 @@
-"""Spending analytics page (FR-18). Owner: Mohammed Ayman."""
+"""FR-18 Spending analytics (CONTROLLER). Owner: Mohammed Ayman.
+
+Model: models/spending_analytics_model.py
+View:  templates/analytics/fr18_spending_analytics_view.html
+"""
 from datetime import date
 
 from flask import Blueprint, render_template, request
