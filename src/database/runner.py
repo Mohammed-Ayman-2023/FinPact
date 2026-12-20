@@ -1,6 +1,6 @@
 """Runs schema.sql / seed.sql through PyMySQL, so the mysql command-line client is not needed.
 
-Used by `flask --app app init-db`. Owner: Jumana Mostafa Kamel.
+Used by `flask --app "app:create_app('development')" init-db`. Owner: Jumana Mostafa Kamel.
 """
 import os
 
