@@ -1,5 +1,9 @@
 
-"""DashboardController (landing page after login)."""
+"""Dashboard (CONTROLLER): the landing page after login. Owner: Mohammed Ayman.
+
+It brings together FR-03 (recent expenses), FR-12 (balances), FR-16 (budget usage), FR-17 (warnings),
+FR-18 and FR-19 (charts). View: templates/dashboard/dashboard_view.html
+"""
 
 import calendar
 from datetime import date
