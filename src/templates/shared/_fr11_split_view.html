@@ -1,0 +1,31 @@
+{# FR-11 Split a shared expense equally or by custom shares (VIEW). Owner: Haneen Abd El-Karim Mohamed.
+   static/js/shared_form.js shows the custom-share inputs and the remaining amount #}
+<div class="mb-2">
+  {% for choice in form.split_mode %}
+  <div class="form-check form-check-inline">{{ choice(class="form-check-input split-mode") }}{{ choice.label(class="form-check-label") }}</div>
+  {% endfor %}
+</div>
+
+<ul class="list-group mb-2" id="participantList">
+  <li class="list-group-item d-flex justify-content-between align-items-center" data-user="{{ current_user.userId if not editing else bill.creatorId }}">
+    <span><i class="bi bi-person-fill"></i> {{ current_user.name if not editing else bill.creator.name }} <span class="badge text-bg-light">creator</span></span>
+    {% set cid = current_user.userId if not editing else bill.creatorId %}
+    <span class="d-flex gap-2">
+      <input class="form-control form-control-sm share-input custom-only" type="number" step="0.01" min="0.01"
+             name="share_{{ cid }}" value="{{ custom.get(cid) if custom.get(cid) is not none else '' }}" placeholder="Share">
+      {% if not editing %}<span class="btn btn-sm invisible" aria-hidden="true">&times;</span>{% endif %}
+    </span>
+  </li>
+  {% for u in others %}
+  <li class="list-group-item d-flex justify-content-between align-items-center" data-user="{{ u.userId }}">
+    <span><i class="bi bi-person"></i> {{ u.name }}</span>
+    <span class="d-flex gap-2">
+      {% if not editing %}<input type="hidden" name="participant_ids" value="{{ u.userId }}">{% endif %}
+      <input class="form-control form-control-sm share-input custom-only" type="number" step="0.01" min="0.01"
+             name="share_{{ u.userId }}" value="{{ custom.get(u.userId) if custom.get(u.userId) is not none else '' }}" placeholder="Share">
+      {% if not editing %}<button type="button" class="btn btn-sm btn-outline-danger remove-participant" aria-label="Remove">&times;</button>{% endif %}
+    </span>
+  </li>
+  {% endfor %}
+</ul>
+<p class="small custom-only" id="remainingLine"></p>
