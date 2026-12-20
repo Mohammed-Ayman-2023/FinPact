@@ -1,0 +1,22 @@
+digraph UC4 {
+  rankdir=LR; splines=true; nodesep=0.35; ranksep=0.9; fontname="Helvetica"; dpi=200;
+  node [fontname="Helvetica", fontsize=11]; edge [fontname="Helvetica", fontsize=9, arrowhead=none];
+  user [shape=none, margin=0, label=<<TABLE BORDER="0" CELLBORDER="0" CELLSPACING="0"><TR><TD FIXEDSIZE="TRUE" WIDTH="34" HEIGHT="58"><IMG SRC="actor.png" SCALE="TRUE"/></TD></TR><TR><TD>Registered User</TD></TR></TABLE>>];
+  clock [shape=none, margin=0, label=<<TABLE BORDER="0" CELLBORDER="0" CELLSPACING="0"><TR><TD FIXEDSIZE="TRUE" WIDTH="34" HEIGHT="58"><IMG SRC="actor.png" SCALE="TRUE"/></TD></TR><TR><TD>System (on Dashboard /<BR/>My expenses open)</TD></TR></TABLE>>];
+  subgraph cluster_sys { label="FinPact — Use Case Diagram 4: Account and personal-expense extensions (SRS v2.0)"; style=rounded; labelloc=t; color="#1f4e79"; fontsize=12;
+    node [shape=ellipse, style=filled, fillcolor="#eaf1fb", color="#1f4e79"];
+    uc21a [label="UC-22 Update profile name\n(FR-21)"];
+    uc21b [label="UC-23 Change password\n(FR-21)"];
+    verify [label="Verify current password"];
+    endsess [label="End other sessions"];
+    uc22 [label="UC-24 Export expenses to CSV\n(FR-22)"];
+    filt [label="Apply history filters\n(FR-08)"];
+    uc23a [label="UC-25 Manage recurring expenses\n(add, pause, resume, delete) (FR-23)"];
+    uc23c [label="UC-26 Generate due monthly\nexpenses (FR-23)"];
+  }
+  user -> uc21a; user -> uc21b; user -> uc22; user -> uc23a;
+  uc23c -> clock [dir=none];
+  uc21b -> verify [style=dashed, arrowhead=vee, label="«include»"];
+  uc21b -> endsess [style=dashed, arrowhead=vee, label="«include»"];
+  uc22 -> filt [dir=back, style=dashed, arrowtail=vee, label="«extend»"];
+}

@@ -1,0 +1,73 @@
+classDiagram
+direction LR
+class User {
+  +userId: int
+  +name: str
+  +email: str
+  +passwordHash: str
+  +passwordChangedAt: datetime  NEW FR-21
+  +set_password(pw)
+  +check_password(pw) bool
+  +session_stamp: str  NEW FR-21
+}
+class PersonalExpense { +expenseId +amount: Decimal +date +description +categoryId +userId }
+class ExpenseCategory { +categoryId +name }
+class RecurringExpense {
+  NEW FR-23
+  +recurringId +amount: Decimal +categoryId +description
+  +dayOfMonth: 1..28 +startPeriod: YYYY-MM +lastGeneratedPeriod +isActive
+  +generate_due(today) int
+}
+class Budget { +budgetId +period +totalAmount +limits_total() }
+class CategoryBudgetLimit { +limitId +limitAmount }
+class BudgetNotification { +notificationId +message +thresholdReached +isRead }
+class SharedExpense {
+  +sharedExpenseId +title +totalAmount +date +creatorId
+  +create_with_participants(...)
+  +update_details(...)
+  +add_participant(editor, user)
+  +remove_participant(editor, uid)
+  +add_payment(...)
+  -_build_shares(total, ids, creator, mode, custom)
+}
+class SharedExpenseParticipant { +participantId +shareAmount: Decimal }
+class PaymentRecord { +paymentId +amount +paymentDate +payerId }
+class Settlement { +settlementId +amount +status: Pending|Confirmed|Rejected +payerId +receiverId }
+class PaymentReminder {
+  NEW FR-24
+  +reminderId +fromUserId +toUserId +amount: Decimal +createdAt +isRead
+  +message: str
+}
+class SharedActivity {
+  NEW FR-25
+  +activityId +userId +action +detail(200) +createdAt
+  +label: str
+}
+class SplitStrategy {
+  <<abstract>>
+  +split(...)
+}
+class PasswordHasher {
+  <<interface>>
+  +hash()
+  +verify()
+}
+User "1" --> "*" PersonalExpense
+PersonalExpense "*" --> "1" ExpenseCategory
+User "1" --> "*" RecurringExpense
+RecurringExpense "*" --> "1" ExpenseCategory
+RecurringExpense ..> PersonalExpense : generates monthly
+User "1" --> "*" Budget
+Budget "1" *-- "*" CategoryBudgetLimit
+Budget "1" *-- "*" BudgetNotification
+SharedExpense "1" *-- "2..10" SharedExpenseParticipant
+SharedExpense "1" *-- "*" PaymentRecord
+SharedExpense "1" *-- "*" Settlement
+SharedExpense "1" *-- "*" PaymentReminder
+SharedExpense "1" *-- "*" SharedActivity
+SharedExpenseParticipant "*" --> "1" User
+PaymentReminder "*" --> "1" User : from creditor
+PaymentReminder "*" --> "1" User : to debtor
+SharedActivity "*" --> "1" User : actor
+SharedExpense ..> SplitStrategy : Strategy (1D)
+User ..> PasswordHasher : Adapter (1D)
