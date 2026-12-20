@@ -12,6 +12,8 @@ class User(db.Model, UserMixin):
     name = db.Column(db.String(50), nullable=False)
     email = db.Column(db.String(100), nullable=False, unique=True)
     passwordHash = db.Column(db.String(255), nullable=False)
+    # FR-21: set when the password changes; sessions started before it are ended (see controllers/auth/account.py).
+    passwordChangedAt = db.Column(db.DateTime, nullable=True)
 
     # Flask-Login uses get_id() to store the user in the session.
     def get_id(self):
@@ -23,6 +25,11 @@ class User(db.Model, UserMixin):
 
     def check_password(self, password):
         return get_password_hasher().verify(self.passwordHash, password)
+
+    @property
+    def session_stamp(self):
+        """FR-21: value kept in the session at login; it changes whenever the password changes."""
+        return self.passwordChangedAt.isoformat(timespec="microseconds") if self.passwordChangedAt else ""
 
     @staticmethod
     def normalize_email(email):
