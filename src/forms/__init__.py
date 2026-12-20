@@ -1,1 +1,1 @@
-"""WTForms classes are added here as their features are implemented."""
+"""WTForms classes used by the controllers (input validation, CSRF)."""

@@ -2,11 +2,6 @@
 import re
 from datetime import date, timedelta
 
-import pytest
-
-# Runs once Jumana's PersonalExpense model is on main (history needs it).
-pytest.importorskip("models.personal_expense")
-
 
 def test_history_shows_only_own_expenses(client, user_factory, login, expense_factory):
     me = user_factory(email="me@example.com")

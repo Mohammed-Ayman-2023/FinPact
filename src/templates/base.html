@@ -1,4 +1,4 @@
-{# Base layout (VIEW). Owner: Mohammed Ayman. Navbar links show only for merged features. #}
+{# Base layout (VIEW). Owner: Mohammed Ayman #}
 <!doctype html>
 <html lang="en">
 <head>
@@ -17,15 +17,10 @@
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#nav"><span class="navbar-toggler-icon"></span></button>
     <div class="collapse navbar-collapse" id="nav">
       {% if current_user.is_authenticated %}
-      {# A link appears as soon as its feature's Blueprint is merged and registered. #}
       <ul class="navbar-nav me-auto">
         <li class="nav-item"><a class="nav-link {% if request.blueprint == 'dashboard' %}active{% endif %}" href="{{ url_for('dashboard.index') }}">Dashboard</a></li>
-        {% if 'history.index' in features %}<li class="nav-item"><a class="nav-link {% if request.blueprint in ['history', 'expenses'] %}active{% endif %}" href="{{ url_for('history.index') }}">My expenses</a></li>{% endif %}
-        {% if 'shared_expenses.index' in features %}<li class="nav-item"><a class="nav-link {% if request.blueprint == 'shared_expenses' %}active{% endif %}" href="{{ url_for('shared_expenses.index') }}">Shared expenses</a></li>{% endif %}
-        {% if 'budgets.index' in features %}<li class="nav-item"><a class="nav-link {% if request.blueprint == 'budgets' %}active{% endif %}" href="{{ url_for('budgets.index') }}">Budgets</a></li>{% endif %}
-        {% if 'analytics.index' in features %}<li class="nav-item"><a class="nav-link {% if request.blueprint == 'analytics' %}active{% endif %}" href="{{ url_for('analytics.index') }}">Analytics</a></li>{% endif %}
-        {% if 'trends.index' in features %}<li class="nav-item"><a class="nav-link {% if request.blueprint == 'trends' %}active{% endif %}" href="{{ url_for('trends.index') }}">Trends</a></li>{% endif %}
-        {% if 'notifications.index' in features %}<li class="nav-item"><a class="nav-link {% if request.blueprint == 'notifications' %}active{% endif %}" href="{{ url_for('notifications.index') }}">Notifications{% if unread_count %} <span class="badge text-bg-warning">{{ unread_count }}</span>{% endif %}</a></li>{% endif %}
+        <li class="nav-item"><a class="nav-link {% if request.blueprint in ['history', 'expenses'] %}active{% endif %}" href="{{ url_for('history.index') }}">My expenses</a></li>
+        <li class="nav-item"><a class="nav-link {% if request.blueprint == 'shared_expenses' %}active{% endif %}" href="{{ url_for('shared_expenses.index') }}">Shared expenses</a></li>
       </ul>
       <span class="navbar-text text-white me-3"><i class="bi bi-person-circle"></i> {{ current_user.name }}</span>
       <form method="post" action="{{ url_for('auth.logout') }}" class="d-inline">

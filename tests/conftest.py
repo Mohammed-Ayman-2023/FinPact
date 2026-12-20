@@ -1,4 +1,4 @@
-"""Shared test fixtures for everyone. Owner: Mohammed Ayman (moved from issue #3 so nobody waits for it).
+"""Shared test fixtures. Owner: Haneen Abd El-Karim Mohamed.
 
 Tests run on an in-memory SQLite database, so MySQL is not needed to run `pytest`.
 """
@@ -10,12 +10,11 @@ import pytest
 from app import create_app
 from config import TestConfig
 from extensions import db
-from models.category import ExpenseCategory
+from models.category import FIXED_CATEGORIES, ExpenseCategory
+from models.personal_expense import PersonalExpense
 from models.user import User
 
 PASSWORD = "Secret123"
-# The 7 fixed categories (A-10), in the same order as seed.sql.
-CATEGORIES = ["Food", "Transportation", "Shopping", "Bills", "Entertainment", "Education", "Other"]
 
 
 @pytest.fixture
@@ -23,7 +22,7 @@ def app():
     app = create_app(TestConfig)
     with app.app_context():
         db.create_all()
-        for i, name in enumerate(CATEGORIES, start=1):
+        for i, name in enumerate(FIXED_CATEGORIES, start=1):
             db.session.add(ExpenseCategory(categoryId=i, name=name))
         db.session.commit()
         yield app
@@ -67,8 +66,6 @@ def logged_in(user_factory, login):
 @pytest.fixture
 def expense_factory(app):
     def make(user, amount="10.00", day=None, category_id=1, description=None):
-        from models.personal_expense import PersonalExpense  # Jumana's model (FR-03)
-
         expense = PersonalExpense(userId=user.userId, amount=Decimal(amount), date=day or date(2026, 11, 1),
                                   categoryId=category_id, description=description)
         db.session.add(expense)

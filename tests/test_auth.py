@@ -59,7 +59,8 @@ def test_login_generic_error_message(user_factory, login):
     assert b"Invalid email or password" in unknown_email.data
 
 
-@pytest.mark.parametrize("url", ["/dashboard"])  # each feature tests its own pages too (CR-1)
+@pytest.mark.parametrize("url", ["/dashboard", "/expenses/", "/expenses/add", "/expenses/1/edit", "/expenses/1/delete",
+                                 "/expenses/categories", "/shared/", "/shared/new", "/shared/1"])
 def test_protected_pages_require_login(client, url):
     response = client.get(url)
     assert response.status_code == 302 and "/auth/login" in response.location

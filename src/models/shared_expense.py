@@ -1,124 +1,223 @@
-from datetime import datetime
+"""Shared expense and its participants (FR-09, FR-10, FR-11, FR-12). Owner: Haneen Abd El-Karim Mohamed.
+
+Every change that touches more than one row runs in ONE transaction (NFR-04):
+it is committed at the end, or rolled back completely.
+"""
+from decimal import Decimal
+
 from extensions import db
+from models.payment import PaymentRecord
+from models.settlement import Settlement
+from models.split import CENT, equal_split, to_money, validate_custom_split
 
-def to_cents(amount):
-    return int(round(float(amount) * 100))
-class SharedGroup(db.Model):
-    __tablename__ = "shared_groups"
-    id = db.Column(db.Integer, primary_key=True)
-    name = db.Column(db.String(100), nullable=False)
-    created_by = db.Column(db.String(80), nullable=False, default="Guest")
-    created_at = db.Column(db.DateTime, default=datetime.now)
-    # Member names stored as "Ali,Sara,Omar"
-    members = db.Column(db.Text, nullable=False, default="")
-    expenses = db.relationship(
-        "SharedExpense",
-        backref="group",
-        cascade="all, delete-orphan",
-        order_by="SharedExpense.date.desc()",
-    )
-    @staticmethod
-    def parse_members(text):
-        """Turn 'Ali, Sara, ali, Omar' into ['Ali', 'Sara', 'Omar'] (no duplicates)."""
-        names = []
-        seen = set()
-        for part in (text or "").split(","):
-            name = part.strip()
-            if name and name.lower() not in seen:
-                seen.add(name.lower())
-                names.append(name)
-        return names
-    @property
-    def member_list(self):
-        return self.parse_members(self.members)
-    @property
-    def total_spent(self):
-        return round(sum(expense.amount for expense in self.expenses), 2)
-    def calculate_balances(self):
-        """
-        Return who owes whom, as a list of dicts:
-            {"debtor": "Omar", "creditor": "Ali", "amount": 30.0}
-        If Sara owes Ali 30 and Ali owes Sara 20, the result is
-        just "Sara owes Ali 10".
-        """
-        owes = {}  # (debtor, creditor) -> cents
-        for expense in self.expenses:
-            for split in expense.splits:
-                if split.is_paid or split.member_name == expense.paid_by:
-                    continue
-                key = (split.member_name, expense.paid_by)
-                owes[key] = owes.get(key, 0) + to_cents(split.share_amount)
-        balances = []
-        for (debtor, creditor), cents in owes.items():
-            opposite = owes.get((creditor, debtor), 0)
-            net = cents - opposite
-            if net > 0:  # only keep the winning direction
-                balances.append(
-                    {"debtor": debtor, "creditor": creditor, "amount": net / 100}
-                )
-        balances.sort(key=lambda item: item["amount"], reverse=True)
-        return balances
+MIN_PARTICIPANTS = 2
+MAX_PARTICIPANTS = 20
 
-    def settle_between(self, person_a, person_b):
-        count = 0
-        for expense in self.expenses:
-            for split in expense.splits:
-                if split.is_paid:
-                    continue
-                a_owes_b = split.member_name == person_a and expense.paid_by == person_b
-                b_owes_a = split.member_name == person_b and expense.paid_by == person_a
-                if a_owes_b or b_owes_a:
-                    split.is_paid = True
-                    count += 1
-        return count
+
+class SharedExpenseError(ValueError):
+    """A business rule was broken; the message is shown to the user."""
+
+
 class SharedExpense(db.Model):
     __tablename__ = "shared_expenses"
 
-    id = db.Column(db.Integer, primary_key=True)
-    group_id = db.Column(db.Integer, db.ForeignKey("shared_groups.id"), nullable=False)
-    title = db.Column(db.String(120), nullable=False)
-    amount = db.Column(db.Float, nullable=False)
-    paid_by = db.Column(db.String(80), nullable=False)
+    sharedExpenseId = db.Column(db.Integer, primary_key=True)
+    title = db.Column(db.String(100), nullable=False)
+    totalAmount = db.Column(db.Numeric(12, 2), nullable=False)
     date = db.Column(db.Date, nullable=False)
-    description = db.Column(db.Text, default="")
+    description = db.Column(db.String(255), nullable=True)
+    creatorId = db.Column(db.Integer, db.ForeignKey("users.userId"), nullable=False)
 
-    splits = db.relationship(
-        "ExpenseSplit",
-        backref="expense",
-        cascade="all, delete-orphan",
-    )
+    creator = db.relationship("User")
+    participants = db.relationship("SharedExpenseParticipant", back_populates="sharedExpense",
+                                   cascade="all, delete-orphan", order_by="SharedExpenseParticipant.participantId")
+    payments = db.relationship(PaymentRecord, order_by=PaymentRecord.paymentDate)
+    settlements = db.relationship(Settlement)
 
-    def split_equally(self, members=None):
-        """
-        Divide the amount equally between members.
-        If it does not divide evenly, the first people get one extra cent,
-        so the shares always add up to the exact amount.
-        The person who paid is marked as already paid.
-        """
-        if members is None:
-            members = self.group.member_list
-        members = list(members)
-        if not members:
-            raise ValueError("Cannot split an expense between zero members.")
+    # ----------------------------------------------------------------- queries
+    @property
+    def participant_ids(self):
+        return [p.userId for p in self.participants]
 
-        total_cents = to_cents(self.amount)
-        base, extra = divmod(total_cents, len(members))
+    def is_member(self, user_id):
+        return user_id == self.creatorId or user_id in self.participant_ids
 
-        self.splits.clear()
-        for index, name in enumerate(members):
-            cents = base + (1 if index < extra else 0)
-            self.splits.append(
-                ExpenseSplit(
-                    member_name=name,
-                    share_amount=cents / 100,
-                    is_paid=(name == self.paid_by),
-                )
-            )
-        return list(self.splits)
-class ExpenseSplit(db.Model):
-    __tablename__ = "expense_splits"
-    id = db.Column(db.Integer, primary_key=True)
-    expense_id = db.Column(db.Integer, db.ForeignKey("shared_expenses.id"), nullable=False)
-    member_name = db.Column(db.String(80), nullable=False)
-    share_amount = db.Column(db.Float, nullable=False)
-    is_paid = db.Column(db.Boolean, nullable=False, default=False)
+    def share_of(self, user_id):
+        return next((p.shareAmount for p in self.participants if p.userId == user_id), Decimal("0"))
+
+    @property
+    def paid_total(self):
+        return sum((p.amount for p in self.payments), Decimal("0"))
+
+    @property
+    def remaining_to_pay(self):
+        return to_money(self.totalAmount) - self.paid_total
+
+    def has_confirmed_settlement(self):
+        return any(s.status == "Confirmed" for s in self.settlements)
+
+    def can_edit(self, user_id):
+        """FR-09: only the creator, and only until the first settlement is confirmed."""
+        return user_id == self.creatorId and not self.has_confirmed_settlement()
+
+    @classmethod
+    def for_user(cls, user_id):
+        """All shared expenses the user takes part in, newest first."""
+        return db.session.scalars(
+            db.select(cls)
+            .join(SharedExpenseParticipant)
+            .where(SharedExpenseParticipant.userId == user_id)
+            .order_by(cls.date.desc(), cls.sharedExpenseId.desc())
+        ).all()
+
+    # ----------------------------------------------------------------- rules
+    @staticmethod
+    def _check_participants(user_ids):
+        if len(set(user_ids)) != len(user_ids):
+            raise SharedExpenseError("The same person cannot be added twice.")
+        if not MIN_PARTICIPANTS <= len(user_ids) <= MAX_PARTICIPANTS:
+            raise SharedExpenseError(
+                f"A shared expense needs {MIN_PARTICIPANTS} to {MAX_PARTICIPANTS} participants, the creator included.")
+
+    @staticmethod
+    def _build_shares(total, user_ids, creator_id, split_mode, custom_shares):
+        if split_mode == "equal":
+            try:
+                return equal_split(total, user_ids, creator_id)
+            except ValueError as e:
+                raise SharedExpenseError(str(e))
+        shares = {uid: (custom_shares or {}).get(uid) for uid in user_ids}
+        ok, message = validate_custom_split(total, shares)
+        if not ok:
+            raise SharedExpenseError(message)
+        return {uid: to_money(v) for uid, v in shares.items()}
+
+    # ----------------------------------------------------------------- FR-09
+    @classmethod
+    def create_with_participants(cls, creator_id, title, total, date, description,
+                                 participant_ids, split_mode="equal", custom_shares=None, payer_id=None):
+        """Create the bill, its participants and shares, and the optional payment in one transaction."""
+        user_ids = [creator_id] + [uid for uid in participant_ids if uid != creator_id]
+        if len(user_ids) != len(set(user_ids)) or len(participant_ids) != len(set(participant_ids)):
+            raise SharedExpenseError("The same person cannot be added twice.")
+        cls._check_participants(user_ids)
+        total = to_money(total)
+        shares = cls._build_shares(total, user_ids, creator_id, split_mode, custom_shares)
+        if payer_id and payer_id not in user_ids:
+            raise SharedExpenseError("The person who paid must be a participant.")
+
+        try:
+            expense = cls(title=title.strip(), totalAmount=total, date=date,
+                          description=(description or "").strip() or None, creatorId=creator_id)
+            db.session.add(expense)
+            db.session.flush()  # gives expense.sharedExpenseId without committing
+            for uid in user_ids:
+                expense.participants.append(SharedExpenseParticipant(userId=uid, shareAmount=shares[uid]))
+            if payer_id:
+                db.session.add(PaymentRecord(amount=total, paymentDate=date, description="Paid in full",
+                                             sharedExpenseId=expense.sharedExpenseId, payerId=payer_id))
+            db.session.commit()
+            return expense
+        except Exception:
+            db.session.rollback()
+            raise
+
+    def update_details(self, editor_id, title, total, date, description, split_mode="equal", custom_shares=None):
+        """FR-09 edit: creator only; shares are recalculated for the new total."""
+        if not self.can_edit(editor_id):
+            raise PermissionError("Only the creator can edit this shared expense.")
+        total = to_money(total)
+        if total < self.paid_total:
+            raise SharedExpenseError(f"The total cannot be less than what was already paid ({self.paid_total:,.2f} EGP).")
+        shares = self._build_shares(total, self.participant_ids, self.creatorId, split_mode, custom_shares)
+        try:
+            self.title = title.strip()
+            self.totalAmount = total
+            self.date = date
+            self.description = (description or "").strip() or None
+            for p in self.participants:
+                p.shareAmount = shares[p.userId]
+            db.session.commit()
+        except Exception:
+            db.session.rollback()
+            raise
+
+    # ----------------------------------------------------------------- FR-10
+    def _resplit_equally(self, user_ids):
+        shares = self._build_shares(self.totalAmount, user_ids, self.creatorId, "equal", None)
+        for p in self.participants:
+            p.shareAmount = shares[p.userId]
+
+    def add_participant(self, editor_id, user):
+        if not self.can_edit(editor_id):
+            raise PermissionError("Only the creator can change participants.")
+        if user.userId in self.participant_ids:
+            raise SharedExpenseError(f"{user.name} is already a participant.")
+        new_ids = self.participant_ids + [user.userId]
+        self._check_participants(new_ids)
+        try:
+            self.participants.append(SharedExpenseParticipant(userId=user.userId, shareAmount=CENT))
+            db.session.flush()
+            self._resplit_equally(new_ids)
+            db.session.commit()
+        except Exception:
+            db.session.rollback()
+            raise
+
+    def remove_participant(self, editor_id, user_id):
+        if not self.can_edit(editor_id):
+            raise PermissionError("Only the creator can change participants.")
+        if user_id == self.creatorId:
+            raise SharedExpenseError("The creator cannot be removed.")
+        if user_id not in self.participant_ids:
+            raise SharedExpenseError("This person is not a participant.")
+        if any(p.payerId == user_id for p in self.payments):
+            raise SharedExpenseError("This person has recorded payments and cannot be removed.")
+        new_ids = [uid for uid in self.participant_ids if uid != user_id]
+        self._check_participants(new_ids)  # re-checks the minimum of 2
+        try:
+            participant = next(p for p in self.participants if p.userId == user_id)
+            self.participants.remove(participant)
+            db.session.flush()
+            self._resplit_equally(new_ids)
+            db.session.commit()
+        except Exception:
+            db.session.rollback()
+            raise
+
+    # ----------------------------------------------------------------- FR-12
+    def add_payment(self, recorder_id, payer_id, amount, payment_date, description=None):
+        """Record money paid toward the bill. The payer must be a participant; payments never exceed the total."""
+        if not self.is_member(recorder_id):
+            raise PermissionError("Only participants can record payments.")
+        if payer_id not in self.participant_ids:
+            raise SharedExpenseError("The payer must be a participant of this shared expense.")
+        amount = to_money(amount)
+        if amount > self.remaining_to_pay:
+            raise SharedExpenseError(
+                f"Payments cannot exceed the total. Only {self.remaining_to_pay:,.2f} EGP is left to pay.")
+        try:
+            payment = PaymentRecord(amount=amount, paymentDate=payment_date,
+                                    description=(description or "").strip() or None,
+                                    sharedExpenseId=self.sharedExpenseId, payerId=payer_id)
+            db.session.add(payment)
+            db.session.commit()
+            db.session.refresh(self)
+            return payment
+        except Exception:
+            db.session.rollback()
+            raise
+
+
+class SharedExpenseParticipant(db.Model):
+    __tablename__ = "shared_expense_participants"
+    __table_args__ = (db.UniqueConstraint("sharedExpenseId", "userId", name="uq_participant"),)
+
+    participantId = db.Column(db.Integer, primary_key=True)
+    shareAmount = db.Column(db.Numeric(12, 2), nullable=False)
+    sharedExpenseId = db.Column(db.Integer, db.ForeignKey("shared_expenses.sharedExpenseId", ondelete="CASCADE"),
+                                nullable=False)
+    userId = db.Column(db.Integer, db.ForeignKey("users.userId"), nullable=False, index=True)
+
+    sharedExpense = db.relationship("SharedExpense", back_populates="participants")
+    user = db.relationship("User")
