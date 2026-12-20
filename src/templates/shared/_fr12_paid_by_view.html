@@ -1,0 +1,12 @@
+{# FR-12 Optional "paid by" when creating: records a payment for the full amount (VIEW). Owner: Haneen Abd El-Karim Mohamed #}
+{% if not editing %}
+<div class="mb-3">
+  <label class="form-label" for="paid_by">Paid by (optional)</label>
+  <select class="form-select" name="paid_by" id="paid_by">
+    <option value="">Nobody yet</option>
+    <option value="{{ current_user.userId }}" {% if paid_by == current_user.userId %}selected{% endif %}>{{ current_user.name }}</option>
+    {% for u in others %}<option value="{{ u.userId }}" {% if paid_by == u.userId %}selected{% endif %}>{{ u.name }}</option>{% endfor %}
+  </select>
+  <div class="form-text">If someone paid the whole bill, a payment for the full amount is recorded for them.</div>
+</div>
+{% endif %}
