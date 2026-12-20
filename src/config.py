@@ -1,4 +1,11 @@
-"""Application configuration loaded from the project .env file. Owner: Mohammed Ayman."""
+"""Application configuration (Bonus 1B). Owner: Mohammed Ayman.
+
+create_app(config_name) picks one of these classes by name:
+    "development"  local work: debug on, MySQL from .env
+    "testing"      pytest: isolated in-memory SQLite database, CSRF off, nothing shared with dev data
+    "production"   Docker / server: debug off, SECRET_KEY must come from the environment
+Values come from the environment (or the project .env file); nothing is read at import time by the app.
+"""
 import os
 import tempfile
 from datetime import timedelta
@@ -40,9 +47,47 @@ class Config:
     EXPENSES_PER_PAGE = 20  # FR-06
 
 
-class TestConfig(Config):
+class DevelopmentConfig(Config):
+    DEBUG = True
+
+
+class TestingConfig(Config):
+    """Isolated test database: every test gets a fresh in-memory SQLite DB (no MySQL needed)."""
     TESTING = True
     SQLALCHEMY_DATABASE_URI = "sqlite:///:memory:"
     WTF_CSRF_ENABLED = False
     SESSION_COOKIE_SECURE = False
     SESSION_FOLDER = os.path.join(tempfile.gettempdir(), "finpact_test_sessions")
+
+
+class ProductionConfig(Config):
+    DEBUG = False
+    TESTING = False
+
+    @staticmethod
+    def check(app):
+        """Refuse to start in production with the placeholder secret key."""
+        if app.config["SECRET_KEY"] in ("", "change-me-in-env"):
+            raise RuntimeError("Set SECRET_KEY in the environment before running in production.")
+
+
+# Kept for older imports (tests before the bonus refactor).
+TestConfig = TestingConfig
+
+config_by_name = {
+    "development": DevelopmentConfig,
+    "testing": TestingConfig,
+    "production": ProductionConfig,
+}
+DEFAULT_CONFIG = "development"
+
+
+def get_config(config_name=None):
+    """Return the config class for a name (or FLASK_CONFIG from the environment). Classes pass through."""
+    if isinstance(config_name, type):
+        return config_name
+    name = (config_name or os.environ.get("FLASK_CONFIG") or DEFAULT_CONFIG).lower()
+    try:
+        return config_by_name[name]
+    except KeyError:
+        raise ValueError(f"Unknown configuration {name!r}; choose one of {sorted(config_by_name)}.")
