@@ -1,4 +1,8 @@
-"""Spending trends page (FR-19). Owner: Haneen Abd El-Karim Mohamed."""
+"""FR-19 Spending trends (CONTROLLER). Owner: Haneen Abd El-Karim Mohamed.
+
+Model: models/spending_trends_model.py
+View:  templates/trends/fr19_spending_trends_view.html
+"""
 import re
 from datetime import date
 
