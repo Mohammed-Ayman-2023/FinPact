@@ -1,10 +1,9 @@
 """Smoke tests: the app factory starts and pages respond. Owner: Mohammed Ayman (issue #1)."""
 from app import create_app
-from config import TestConfig
 
 
 def test_app_starts_and_unknown_page_is_friendly():
-    app = create_app(TestConfig)
+    app = create_app("testing")
     client = app.test_client()
 
     response = client.get("/nope")

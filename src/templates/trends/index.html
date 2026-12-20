@@ -1,0 +1,42 @@
+{# FR-19 Spending trends (VIEW). Owner: Haneen Abd El-Karim Mohamed #}
+{% extends "base.html" %}{% block title %}Trends{% endblock %}
+{% block content %}
+<h1 class="h3 mb-3">Spending trends</h1>
+<form method="get" class="card card-body shadow-sm mb-3">
+  <div class="row g-2 align-items-end">
+    <div class="col-md-4"><label class="form-label small" for="a">Month A</label><input class="form-control" type="month" id="a" name="a" value="{{ month_a }}"></div>
+    <div class="col-md-4"><label class="form-label small" for="b">Month B</label><input class="form-control" type="month" id="b" name="b" value="{{ month_b }}"></div>
+    <div class="col-md-2"><button class="btn btn-outline-primary w-100" type="submit">Compare</button></div>
+  </div>
+  {% if error %}<div class="text-danger small mt-2" id="trends-error">{{ error }}</div>{% endif %}
+</form>
+{% if total %}
+<div class="card shadow-sm mb-3"><div class="table-responsive">
+  <table class="table mb-0" id="trends-table">
+    <thead class="table-light"><tr><th>Category</th><th class="text-end">{{ month_a }}</th><th class="text-end">{{ month_b }}</th><th class="text-end">Difference</th><th class="text-end">Change</th></tr></thead>
+    <tbody>
+    {% for r in rows + [total] %}
+    <tr class="{{ 'fw-semibold' if r.category == 'Total' }}">
+      <td>{{ r.category }}</td><td class="text-end">{{ r.a|money }}</td><td class="text-end">{{ r.b|money }}</td>
+      <td class="text-end {{ 'text-danger' if r.difference > 0 else ('text-success' if r.difference < 0) }}">{{ r.difference|money }}</td>
+      <td class="text-end">{% if r.change == 'New' %}New{% elif r.change is not none %}{{ '+' if r.change > 0 }}{{ r.change }}%{% else %}—{% endif %}</td>
+    </tr>
+    {% endfor %}
+    </tbody>
+  </table></div></div>
+{% endif %}
+<div class="card shadow-sm"><div class="card-body">
+  <h2 class="h6">Last six months</h2>
+  <div style="position:relative;height:280px"><canvas id="sixMonths"></canvas></div>
+</div></div>
+{% endblock %}
+{% block scripts %}
+<script src="{{ url_for('static', filename='vendor/chartjs/chart.umd.min.js') }}"></script>
+<script>
+new Chart(document.getElementById("sixMonths"), {
+  type: "bar",
+  data: { labels: {{ six_labels|tojson }}, datasets: [{ label: "Total spent (EGP)", data: {{ six_values|tojson }}, backgroundColor: "#1f4e79" }] },
+  options: { maintainAspectRatio: false, plugins: { legend: { display: false } } }
+});
+</script>
+{% endblock %}

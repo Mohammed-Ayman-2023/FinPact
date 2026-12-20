@@ -48,3 +48,10 @@ class PaymentForm(FlaskForm):
     paymentDate = DateField("Date", default=date.today, validators=[DataRequired(), not_in_future])
     description = StringField("Note (optional)", validators=[Optional(), Length(max=255)])
     submit = SubmitField("Record payment")
+
+
+class SettlementForm(FlaskForm):
+    """FR-20: record that I paid a participant back (no money is moved by FinPact)."""
+    receiver = SelectField("Paid back to", coerce=int, validators=[InputRequired("Choose who you paid.")])
+    amount = DecimalField("Amount (EGP)", places=2, validators=[InputRequired("Amount is required."), valid_money])
+    submit = SubmitField("Record settlement")

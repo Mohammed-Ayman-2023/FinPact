@@ -5,10 +5,13 @@ it is committed at the end, or rolled back completely.
 """
 from decimal import Decimal
 
+from sqlalchemy.orm import selectinload
+
 from extensions import db
 from models.payment import PaymentRecord
 from models.settlement import Settlement
-from models.split import CENT, equal_split, to_money, validate_custom_split
+from models.split import CENT, to_money
+from patterns.split_strategy import SplitError, get_split_strategy
 
 MIN_PARTICIPANTS = 2
 MAX_PARTICIPANTS = 20
@@ -67,6 +70,10 @@ class SharedExpense(db.Model):
             db.select(cls)
             .join(SharedExpenseParticipant)
             .where(SharedExpenseParticipant.userId == user_id)
+            # Load participants, payments and settlements in a few queries instead of
+            # several per bill, so the Dashboard stays fast with many bills (NFR-01).
+            .options(selectinload(cls.participants).selectinload(SharedExpenseParticipant.user),
+                     selectinload(cls.payments), selectinload(cls.settlements))
             .order_by(cls.date.desc(), cls.sharedExpenseId.desc())
         ).all()
 
@@ -81,16 +88,11 @@ class SharedExpense(db.Model):
 
     @staticmethod
     def _build_shares(total, user_ids, creator_id, split_mode, custom_shares):
-        if split_mode == "equal":
-            try:
-                return equal_split(total, user_ids, creator_id)
-            except ValueError as e:
-                raise SharedExpenseError(str(e))
-        shares = {uid: (custom_shares or {}).get(uid) for uid in user_ids}
-        ok, message = validate_custom_split(total, shares)
-        if not ok:
-            raise SharedExpenseError(message)
-        return {uid: to_money(v) for uid, v in shares.items()}
+        """Delegate to the Strategy chosen by split_mode (Bonus 1D: patterns/split_strategy.py)."""
+        try:
+            return get_split_strategy(split_mode).split(total, user_ids, creator_id, custom_shares)
+        except SplitError as e:
+            raise SharedExpenseError(str(e))
 
     # ----------------------------------------------------------------- FR-09
     @classmethod

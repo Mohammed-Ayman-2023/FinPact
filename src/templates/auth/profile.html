@@ -1,0 +1,36 @@
+{# FR-21 Account settings (VIEW, bonus). Owner: Mohammed Ayman #}
+{% extends "base.html" %}{% from "_macros.html" import field %}
+{% block title %}Account settings{% endblock %}
+{% block content %}
+<h1 class="h3 mb-3">Account settings</h1>
+<div class="row g-3">
+  <div class="col-lg-6">
+    <div class="card shadow-sm h-100"><div class="card-body">
+      <h2 class="h5">Profile</h2>
+      <form method="post" action="{{ url_for('account.profile') }}" novalidate id="profile-form">
+        {{ profile_form.hidden_tag() }}
+        {{ field(profile_form.name) }}
+        <div class="mb-3">
+          <label class="form-label" for="email-readonly">Email</label>
+          <input class="form-control" id="email-readonly" value="{{ current_user.email }}" readonly>
+          <div class="form-text">Your email is your login and cannot be changed.</div>
+        </div>
+        {{ profile_form.submit(class="btn btn-primary") }}
+      </form>
+    </div></div>
+  </div>
+  <div class="col-lg-6">
+    <div class="card shadow-sm h-100"><div class="card-body">
+      <h2 class="h5">Change password</h2>
+      <form method="post" action="{{ url_for('account.change_password') }}" novalidate id="password-form">
+        {{ password_form.hidden_tag() }}
+        {{ field(password_form.current_password) }}
+        {{ field(password_form.new_password, help="At least 8 characters, with a letter and a digit.", data_strength="1") }}
+        {{ field(password_form.confirm) }}
+        {{ password_form.submit(class="btn btn-outline-primary") }}
+      </form>
+      <p class="small text-muted mt-3 mb-0">After the change you stay logged in here; any other browser or device is logged out.</p>
+    </div></div>
+  </div>
+</div>
+{% endblock %}

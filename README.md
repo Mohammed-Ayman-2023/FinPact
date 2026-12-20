@@ -2,82 +2,89 @@
 
 CSAI 203 Introduction to Software Engineering · Zewail City of Science and Technology · Dr. Mohamed Sami Rakha
 
+![CI](https://github.com/Mohammed-Ayman-2023/FinPact/actions/workflows/ci.yml/badge.svg)
+
 ## Team
 
-| Member | ID | Phase 4 branch | Requirements |
+| Member | ID | Phase 5 branch | Requirements |
 |---|---|---|---|
-| Mohammed Ayman Elboghdadi (representative) | 202300888 | `mohammed/accounts-history` | FR-01, FR-02, FR-06, FR-08 |
-| Jumana Mostafa Kamel | 202400369 | `jumana/personal-expenses` | FR-03, FR-04, FR-05, FR-07 |
-| Haneen Abd El-Karim Mohamed | 202401620 | `haneen/shared-expenses` | FR-09, FR-10, FR-11, FR-12 |
+| Mohammed Ayman Elboghdadi (representative) | 202300888 | `mohammed/phase5-analytics-devops` | FR-01, FR-02, FR-06, FR-08, FR-18 · Docker, CI, NFR-01, NFR-02 |
+| Jumana Mostafa Kamel | 202400369 | `jumana/phase5-budgets` | FR-03, FR-04, FR-05, FR-07, FR-14, FR-15, FR-16, FR-17 · NFR-03 |
+| Haneen Abd El-Karim Mohamed | 202401620 | `haneen/phase5-settlements-notifications` | FR-09, FR-10, FR-11, FR-12, FR-13, FR-19, FR-20 · NFR-04, NFR-05 |
 
 ## Description
 
-FinPact is a web app that helps students track personal spending and split shared bills (rent, trips, dinners) fairly.
-Users record and search their own expenses, create shared expenses with friends, split them equally or with custom amounts,
-record who paid, and see at a glance who owes whom. Budgets, warnings, analytics and settlements come in Phase 5.
+FinPact helps students track their personal spending and split shared bills (rent, trips, dinners) fairly. Users can:
+- Record, search and filter their own expenses.
+- Set a monthly budget with category limits, and get warnings at 80% and 100%.
+- See spending analytics and month-to-month trends.
+- Create shared expenses, split them equally or with custom amounts, record payments and settlements, and see who owes whom.
 
-Built with **Python 3.11+, Flask 3, MySQL 8, SQLAlchemy, Jinja2 and Bootstrap 5**, following the **MVC** pattern from our SDS.
+Built with **Python 3.12, Flask 3, MySQL 8, SQLAlchemy, Jinja2, Bootstrap 5 and Chart.js**, following the **MVC** pattern from our SDS.
 
-## Phase 4 status — Core Functionality Prototype
+## Status — Final Delivery (Phase 5)
 
-12 functional requirements are implemented and tested (FR-01 to FR-12). See the traceability report in
-[`docs/CSAI203_Phase4_TeamXX_202300888.pdf`](docs/CSAI203_Phase4_TeamXX_202300888.pdf).
+All **20 functional requirements (FR-01 to FR-20)** are implemented. **NFR-01 to NFR-05** are verified (`docs/testing/`). The project has **176 automated tests** (83% line coverage), a **Dockerfile + docker-compose**, and a **GitHub Actions** pipeline that runs the tests and builds and checks the Docker image on every push and pull request.
 
 ## Project structure (MVC)
 
 ```
-docs/                     SRS (Phase 2), SDS (Phase 3), Phase 4 report
+.github/workflows/ci.yml  CI: tests (pytest + coverage), then Docker build + smoke test
+Dockerfile, docker-compose.yml, .dockerignore
+docs/                     SRS, SDS, Phase 4 report, Final Report, testing evidence (docs/testing/)
 src/
   app.py                  create_app(): config, extensions, Blueprints, error pages, `init-db` command
   config.py               Config (MySQL) and TestConfig (SQLite in memory)
   extensions.py           db, bcrypt, csrf, login manager, server-side sessions
-  models/                 MODEL       User, ExpenseCategory, PersonalExpense, SharedExpense, PaymentRecord, ...
-  controllers/            CONTROLLER  auth, dashboard, history, access_guard, expenses, shared_expenses
+  models/                 MODEL       users, expenses, categories, budgets, limits, notifications,
+                                      shared expenses, payments, settlements, analytics, trends
+  controllers/            CONTROLLER  auth, dashboard, expenses, history, shared_expenses, budgets,
+                                      notifications, analytics, trends, access_guard
   forms/                  input validation (WTForms + CSRF)
-  templates/              VIEW        Jinja2 pages: auth/, dashboard/, expenses/, shared/, errors/
-  static/                 CSS, JS, Bootstrap (bundled, works offline)
-  database/               schema.sql, seed.sql, runner.py (`flask --app app init-db`)
-tests/                    pytest suite (106 tests)
+  templates/              VIEW        Jinja2 pages per feature
+  static/                 CSS, JS, Bootstrap and Chart.js (bundled, works offline)
+  database/               schema.sql, seed.sql, runner.py
+tests/                    pytest suite, performance/ (NFR-01), compat/ (NFR-05)
 deployment/               run guide and database setup scripts
 requirements.txt  .env.example  pytest.ini
 ```
 
-## Setup and run (local, HTTPS)
-
-Requirements: **Python 3.11+** and **MySQL 8** (or MariaDB 10.6+) running on your machine.
+## Run with Docker (easiest)
 
 ```bash
-# 1. Python environment
+docker compose up --build
+```
+Open **https://localhost:5000** (accept the self-signed certificate warning). MySQL is created and filled with demo data automatically. `docker compose down -v` resets the data.
+
+## Run locally (HTTPS)
+
+Requirements: **Python 3.11+** and **MySQL 8** (or MariaDB 10.6+).
+
+```bash
 python -m venv venv
 venv\Scripts\activate                 # macOS / Linux: source venv/bin/activate
 pip install -r requirements.txt
-
-# 2. Settings
-copy .env.example .env                # macOS / Linux: cp .env.example .env
-#    then edit SQLALCHEMY_DATABASE_URI in .env with your MySQL user and password
-
-# 3. Database (creates the `finpact` database, all tables, and demo data)
+copy .env.example .env                # macOS / Linux: cp .env.example .env  (set your MySQL user/password)
 cd src
-flask --app app init-db
-
-# 4. Run
-flask --app app run --cert=adhoc
+flask --app "app:create_app('development')" init-db             # database, tables and demo data
+flask --app "app:create_app('development')" run --cert=adhoc    # https://127.0.0.1:5000
 ```
-
-Open **https://127.0.0.1:5000** and accept the browser warning (the certificate is self-signed).
 
 Demo accounts (password `FinPactDemo1`): `mohammed@finpact.com`, `jumana@finpact.com`, `haneen@finpact.com`.
 
-Full guide, MySQL user setup and common errors: [`deployment/README.md`](deployment/README.md).
+Full guide and common errors: [`deployment/README.md`](deployment/README.md).
 
 ## Tests
 
 ```bash
-pytest            # from the project root; uses SQLite in memory, MySQL is not needed
+pytest                                # from the project root; SQLite in memory, MySQL not needed
+pytest --cov=src --cov-report=term    # with coverage
 ```
 
 ## Documents
 
 - [Software Requirements Specification (Phase 2)](docs/CSAI_203_Phase2_SRS_Finpact%20_V1.pdf)
 - [Software Design Specification (Phase 3)](docs/CSAI_203_Finpact_SDS_Phase3_s.pdf)
-- [Phase 4 traceability report](docs/CSAI203_Phase4_TeamXX_202300888.pdf)
+- [Phase 4 report](docs/CSAI203_Phase4_TeamXX_202300888.pdf)
+- [Final Report (Phase 5)](docs/FinalReport.pdf)
+- [NFR testing evidence](docs/testing/)

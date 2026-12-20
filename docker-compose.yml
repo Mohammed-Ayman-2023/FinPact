@@ -1,0 +1,30 @@
+# One command: docker compose up --build  ->  https://localhost:5000
+services:
+  db:
+    image: mysql:8.0
+    environment:
+      MYSQL_ROOT_PASSWORD: root_pw
+      MYSQL_DATABASE: finpact
+      MYSQL_USER: finpact
+      MYSQL_PASSWORD: finpact_pw
+    volumes:
+      - ./src/database/schema.sql:/docker-entrypoint-initdb.d/01_schema.sql:ro
+      - ./src/database/seed.sql:/docker-entrypoint-initdb.d/02_seed.sql:ro
+      - db_data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-proot_pw"]
+      interval: 5s
+      retries: 20
+  web:
+    build: .
+    environment:
+      FLASK_CONFIG: production
+      SECRET_KEY: ${SECRET_KEY:-local-docker-secret-change-me}
+      SQLALCHEMY_DATABASE_URI: mysql+pymysql://finpact:finpact_pw@db:3306/finpact
+    ports:
+      - "5000:5000"
+    depends_on:
+      db:
+        condition: service_healthy
+volumes:
+  db_data:

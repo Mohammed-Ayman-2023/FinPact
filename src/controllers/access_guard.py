@@ -9,7 +9,7 @@ CR-2 (ownership) is done here:
 from flask import abort
 from flask_login import current_user
 
-from extensions import db
+from repositories.base import SqlAlchemyRepository
 
 
 def owns_or_abort(record, owner_field="userId"):
@@ -19,7 +19,7 @@ def owns_or_abort(record, owner_field="userId"):
 
 
 def get_owned_or_404(model, record_id, owner_field="userId"):
-    record = db.session.get(model, record_id)
+    record = SqlAlchemyRepository(model=model).get(record_id)
     if record is None:
         abort(404)
     return owns_or_abort(record, owner_field)
@@ -27,7 +27,7 @@ def get_owned_or_404(model, record_id, owner_field="userId"):
 
 def get_member_or_404(model, record_id):
     """For shared expenses: the creator and the participants may open it, nobody else."""
-    record = db.session.get(model, record_id)
+    record = SqlAlchemyRepository(model=model).get(record_id)
     if record is None:
         abort(404)
     if not record.is_member(current_user.userId):

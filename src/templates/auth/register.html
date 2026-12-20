@@ -2,18 +2,30 @@
 {% extends "base.html" %}{% from "_macros.html" import field %}
 {% block title %}Register{% endblock %}
 {% block content %}
-<div class="row justify-content-center"><div class="col-md-6 col-lg-5">
-  <div class="card shadow-sm"><div class="card-body p-4">
-    <h1 class="h4 mb-3">Create your account</h1>
-    <form method="post" novalidate>
-      {{ form.hidden_tag() }}
-      {{ field(form.name) }}
-      {{ field(form.email) }}
-      {{ field(form.password, help="At least 8 characters, with a letter and a digit.") }}
-      {{ field(form.confirm) }}
-      {{ form.submit(class="btn btn-primary w-100") }}
-    </form>
-    <p class="mt-3 mb-0 text-center small">Already have an account? <a href="{{ url_for('auth.login') }}">Log in</a></p>
+<div class="auth-wrap"><div class="row justify-content-center"><div class="col-lg-10 col-xl-9">
+  <div class="card auth-card"><div class="row g-0">
+    <div class="col-md-5 auth-side d-none d-md-block">
+      <h2 class="h4 fw-bold mb-3"><i class="bi bi-wallet2"></i> FinPact</h2>
+      <p class="opacity-75">One account for your own expenses and the bills you share.</p>
+      <ul class="list-unstyled mt-4 mb-0">
+        <li><i class="bi bi-shield-lock-fill"></i>Passwords are stored only as salted hashes</li>
+        <li><i class="bi bi-person-check-fill"></i>Only your name and email are collected</li>
+        <li><i class="bi bi-cash-coin"></i>No bank details, no real payments</li>
+      </ul>
+    </div>
+    <div class="col-md-7"><div class="card-body p-4 p-lg-5">
+      <h1 class="h4 mb-1">Create your account</h1>
+      <p class="text-muted mb-4">It takes less than a minute.</p>
+      <form method="post" novalidate>
+        {{ form.hidden_tag() }}
+        {{ field(form.name) }}
+        {{ field(form.email) }}
+        {{ field(form.password, help="At least 8 characters, with a letter and a digit.", data_strength="1") }}
+        {{ field(form.confirm) }}
+        {{ form.submit(class="btn btn-primary w-100 py-2") }}
+      </form>
+      <p class="mt-3 mb-0 text-center small">Already have an account? <a href="{{ url_for('auth.login') }}">Log in</a></p>
+    </div></div>
   </div></div>
-</div></div>
+</div></div></div>
 {% endblock %}

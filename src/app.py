@@ -1,9 +1,14 @@
+"""FinPact application factory (Bonus 1B). Owner: Mohammed Ayman.
 
-"""FinPact application factory. Owner: Mohammed Ayman.
+There is no global `app` object in this module. Every caller builds its own app:
+    create_app("development")   local work (MySQL from .env)
+    create_app("testing")       pytest: isolated in-memory SQLite database
+    create_app("production")    Docker / server (see wsgi.py)
+create_app() with no argument reads FLASK_CONFIG from the environment (default "development").
 
 Run from the src/ folder:
-    flask --app app init-db             # create tables + load demo data (first time)
-    flask --app app run --cert=adhoc    # https://127.0.0.1:5000
+    flask --app "app:create_app('development')" init-db             # tables + demo data (first time)
+    flask --app "app:create_app('development')" run --cert=adhoc    # https://127.0.0.1:5000
 """
 import os
 
@@ -11,52 +16,36 @@ import click
 from cachelib import FileSystemCache
 from flask import Flask, render_template
 
-from config import Config
+from config import get_config
 from extensions import bcrypt, csrf, db, login_manager, server_session
-from controllers.expense_export import expense_export_bp
-from controllers.recurring_expenses import recurring_bp
 
 
-def create_app(config_class=Config):
+def create_app(config_name=None):
+    """Build a new Flask app for `config_name` ("development", "testing", "production" or a Config class)."""
+    config_class = get_config(config_name)
     app = Flask(__name__)
     app.config.from_object(config_class)
+    if hasattr(config_class, "check"):
+        config_class.check(app)
 
-    # Server-side session store.
+    # Server-side session store (one small file per session).
     os.makedirs(app.config["SESSION_FOLDER"], exist_ok=True)
-    app.config["SESSION_CACHELIB"] = FileSystemCache(
-        app.config["SESSION_FOLDER"], threshold=1000
-    )
+    app.config["SESSION_CACHELIB"] = FileSystemCache(app.config["SESSION_FOLDER"], threshold=1000)
 
+    # Extensions are created once in extensions.py without an app, then bound here (no global state coupling).
     db.init_app(app)
     bcrypt.init_app(app)
     csrf.init_app(app)
     login_manager.init_app(app)
     server_session.init_app(app)
 
-    import models  # noqa: F401
+    import models  # noqa: F401  (registers all models and the user loader)
+    from controllers import register_blueprints
 
-    from controllers.auth import auth_bp
-    from controllers.dashboard import dashboard_bp
-    from controllers.expenses import expenses_bp
-    from controllers.history import history_bp
-    from controllers.shared_expenses import shared_expenses_bp
-    from controllers.budgets import budgets_bp
-    from controllers.notifications import notifications_bp
-
-    app.register_blueprint(auth_bp)
-    app.register_blueprint(dashboard_bp)
-    app.register_blueprint(expenses_bp)
-    app.register_blueprint(history_bp)
-    app.register_blueprint(shared_expenses_bp)
-    app.register_blueprint(budgets_bp)
-    app.register_blueprint(notifications_bp)
-    app.register_blueprint(expense_export_bp)
-    app.register_blueprint(recurring_bp)
-
+    register_blueprints(app)  # Bonus 1A: one call registers every domain sub-package
     register_error_pages(app)
     register_template_helpers(app)
     register_cli(app)
-
     return app
 
 
@@ -99,5 +88,3 @@ def register_cli(app):
         run_sql_files(app.config["SQLALCHEMY_DATABASE_URI"], files)
         click.echo("Database ready: " + ", ".join(files))
 
-
-app = create_app()
