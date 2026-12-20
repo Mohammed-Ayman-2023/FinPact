@@ -29,7 +29,7 @@ def index():
         if status_filter and status != status_filter:
             continue
         rows.append((b, status, balances.net_balances(b).get(current_user.userId), b.share_of(current_user.userId)))
-    return render_template("shared/list.html", rows=rows, status_filter=status_filter)
+    return render_template("shared/fr13_shared_history_view.html", rows=rows, status_filter=status_filter)
 
 
 # --------------------------------------------------------------------------- detail / edit
@@ -61,7 +61,7 @@ def detail(shared_id):
                 debtors.append({"userId": uid, "name": names[uid], "owes": -n, "last_sent": sent,
                                 "can_remind": sent is None or now - sent >= REMINDER_COOLDOWN})
     activity = ActivityRepository().for_bill(bill.sharedExpenseId)  # FR-25, newest first
-    return render_template("shared/detail.html", bill=bill, nets=nets, names=names,
+    return render_template("shared/fr13_shared_expense_detail_view.html", bill=bill, nets=nets, names=names,
                            settle_form=settle_form, settlements=settlements, debtors=debtors,
                            activity=activity, action_form=ActionForm(),
                            owes=balances.who_owes_whom(nets), status=balances.status(bill),
