@@ -1,54 +1,20 @@
-
-{% extends "base.html" %}
-
+{# FR-23 Add a recurring monthly expense (VIEW, bonus). Owner: Jumana Mostafa Kamel #}
+{% extends "base.html" %}{% from "_macros.html" import field %}
+{% block title %}Add recurring expense{% endblock %}
 {% block content %}
-<h2>Add Recurring Monthly Expense</h2>
-
-<form method="POST">
-    {{ form.hidden_tag() }}
-
-    <p>
-        {{ form.amount.label }}
-        {{ form.amount() }}
-        {% for error in form.amount.errors %}
-        <span>{{ error }}</span>
-        {% endfor %}
-    </p>
-
-    <p>
-        {{ form.categoryId.label }}
-        {{ form.categoryId() }}
-        {% for error in form.categoryId.errors %}
-        <span>{{ error }}</span>
-        {% endfor %}
-    </p>
-
-    <p>
-        {{ form.description.label }}
-        {{ form.description() }}
-        {% for error in form.description.errors %}
-        <span>{{ error }}</span>
-        {% endfor %}
-    </p>
-
-    <p>
-        {{ form.dayOfMonth.label }}
-        {{ form.dayOfMonth() }}
-        {% for error in form.dayOfMonth.errors %}
-        <span>{{ error }}</span>
-        {% endfor %}
-    </p>
-
-    <p>
-        {{ form.startPeriod.label }}
-        {{ form.startPeriod(placeholder="YYYY-MM") }}
-        {% for error in form.startPeriod.errors %}
-        <span>{{ error }}</span>
-        {% endfor %}
-    </p>
-
-    {{ form.submit() }}
-</form>
-
-<a href="{{ url_for('recurring.index') }}">Back</a>
+<div class="row justify-content-center"><div class="col-md-8 col-lg-6">
+  <div class="card shadow-sm"><div class="card-body p-4">
+    <h1 class="h4 mb-3">Add recurring monthly expense</h1>
+    <form method="post" novalidate>
+      {{ form.hidden_tag() }}
+      {{ field(form.amount) }}
+      {{ field(form.categoryId) }}
+      {{ field(form.description) }}
+      {{ field(form.dayOfMonth, help="Days 29-31 are not allowed so every month has the day.") }}
+      {{ field(form.startPeriod, help="First month to add, as YYYY-MM.") }}
+      {{ form.submit(class="btn btn-primary") }}
+      <a class="btn btn-link" href="{{ url_for('recurring.index') }}">Cancel</a>
+    </form>
+  </div></div>
+</div></div>
 {% endblock %}
