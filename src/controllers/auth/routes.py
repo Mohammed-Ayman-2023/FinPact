@@ -1,28 +1,13 @@
-"""AuthController: register, login, logout (FR-01, FR-02). Owner: Mohammed Ayman."""
-from flask import Blueprint, current_app, flash, redirect, render_template, session, url_for
+"""AuthController: login, logout (FR-02). Owner: Mohammed Ayman."""
+from flask import current_app, flash, redirect, render_template, session, url_for
 from flask_login import current_user, login_required, login_user, logout_user
 
-from forms.auth_forms import LoginForm, RegisterForm
+from forms.auth_forms import LoginForm
+from controllers.auth.auth_blueprint import auth_bp
 from controllers.auth.account import STAMP_KEY
 from repositories import UserRepository
 
-auth_bp = Blueprint("auth", __name__, url_prefix="/auth")
 users = UserRepository()
-
-
-@auth_bp.route("/register", methods=["GET", "POST"])
-def register():
-    if current_user.is_authenticated:
-        return redirect(url_for("dashboard.index"))
-    form = RegisterForm()
-    if form.validate_on_submit():
-        if users.find_by_email(form.email.data):
-            form.email.errors.append("This email is already registered")
-        else:
-            users.create(form.name.data, form.email.data, form.password.data)
-            flash("Account created. Please log in.", "success")
-            return redirect(url_for("auth.login"))
-    return render_template("auth/fr01_register_view.html", form=form)
 
 
 @auth_bp.route("/login", methods=["GET", "POST"])
