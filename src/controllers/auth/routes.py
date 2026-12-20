@@ -22,7 +22,7 @@ def register():
             users.create(form.name.data, form.email.data, form.password.data)
             flash("Account created. Please log in.", "success")
             return redirect(url_for("auth.login"))
-    return render_template("auth/register.html", form=form)
+    return render_template("auth/fr01_register_view.html", form=form)
 
 
 @auth_bp.route("/login", methods=["GET", "POST"])
