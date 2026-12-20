@@ -40,28 +40,9 @@ def create_app(config_name=None):
     server_session.init_app(app)
 
     import models  # noqa: F401  (registers all models and the user loader)
-    from controllers.auth import auth_bp
-    from controllers.dashboard import dashboard_bp
-    from controllers.expenses import expenses_bp
-    from controllers.history import history_bp
-    from controllers.shared_expenses import shared_expenses_bp
-    from controllers.budgets import budgets_bp
-    from controllers.notifications import notifications_bp
-    from controllers.analytics import analytics_bp
-    from controllers.trends import trends_bp
-    
-    app.register_blueprint(auth_bp)
-    app.register_blueprint(dashboard_bp)
-    app.register_blueprint(expenses_bp)
-    app.register_blueprint(history_bp)
-    app.register_blueprint(shared_expenses_bp)
-    app.register_blueprint(budgets_bp)
-    app.register_blueprint(notifications_bp)
-    app.register_blueprint(analytics_bp)
-    app.register_blueprint(trends_bp)
-    
-    
+    from controllers import register_blueprints
 
+    register_blueprints(app)  # Bonus 1A: one call registers every domain sub-package
     register_error_pages(app)
     register_template_helpers(app)
     register_cli(app)
