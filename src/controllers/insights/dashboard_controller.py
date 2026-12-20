@@ -11,7 +11,7 @@ from datetime import date
 from flask import Blueprint, redirect, render_template, url_for
 from flask_login import current_user, login_required
 
-from models import balances
+from models import balances_model as balances
 from repositories import ExpenseRepository, NotificationRepository, SharedExpenseRepository
 from models.budget_monitor_model import BudgetMonitor
 from models.spending_analytics_model import by_category

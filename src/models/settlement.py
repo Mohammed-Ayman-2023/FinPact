@@ -44,7 +44,7 @@ def _pending_total(expense, user_id, field):
 
 def max_settlement(expense, payer_id, receiver_id):
     """Largest amount payer can still settle with receiver: min(debt, credit), minus pending settlements."""
-    from models.balances import net_balances
+    from models.balances_model import net_balances
 
     nets = net_balances(expense)
     debt = -nets.get(payer_id, Decimal("0")) - _pending_total(expense, payer_id, "payerId")
@@ -54,7 +54,7 @@ def max_settlement(expense, payer_id, receiver_id):
 
 def record_settlement(expense, payer_id, receiver_id, amount):
     """FR-20: a debtor records a repayment to a creditor of the same expense. Saved as Pending."""
-    from models.balances import net_balances
+    from models.balances_model import net_balances
 
     amount = Decimal(str(amount)).quantize(Decimal("0.01"))
     nets = net_balances(expense)

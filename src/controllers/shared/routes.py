@@ -7,7 +7,7 @@ from flask_login import current_user, login_required
 from controllers.access_guard import get_member_or_404
 from controllers.shared.shared_blueprint import ActionForm, shared_expenses_bp
 from forms.shared_expense_forms import PaymentForm, SettlementForm
-from models import balances
+from models import balances_model as balances
 from models.settlement import SettlementError, decide_settlement, max_settlement, record_settlement
 from models.shared_expense_model import SharedExpense, SharedExpenseError
 from models.payment_reminder import REMINDER_COOLDOWN, ReminderError, send_reminder

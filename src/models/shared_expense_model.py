@@ -8,7 +8,7 @@ from decimal import Decimal
 from sqlalchemy.orm import selectinload
 
 from extensions import db
-from models.payment import PaymentRecord
+from models.payment_model import PaymentRecord
 from models.settlement import Settlement
 from models.split_model import CENT, to_money
 from models.shared_activity import log as log_activity
