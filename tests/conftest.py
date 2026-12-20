@@ -10,7 +10,7 @@ import pytest
 from app import create_app
 from extensions import db
 from models.category import FIXED_CATEGORIES, ExpenseCategory
-from models.personal_expense import PersonalExpense
+from models.personal_expense_model import PersonalExpense
 from models.user_model import User
 
 PASSWORD = "Secret123"

@@ -9,7 +9,7 @@ from sqlalchemy import func, select
 
 from extensions import db
 from models.budget import Budget
-from models.personal_expense import PersonalExpense
+from models.personal_expense_model import PersonalExpense
 
 
 class BudgetMonitor:

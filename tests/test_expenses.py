@@ -5,7 +5,7 @@ from decimal import Decimal
 import pytest
 
 from extensions import db
-from models.personal_expense import PersonalExpense
+from models.personal_expense_model import PersonalExpense
 
 
 def add(client, **overrides):

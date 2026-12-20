@@ -7,7 +7,7 @@ from decimal import Decimal
 from sqlalchemy.dialects import mysql
 
 from extensions import db
-from models.personal_expense import PersonalExpense
+from models.personal_expense_model import PersonalExpense
 
 
 class RecurringExpense(db.Model):

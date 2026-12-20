@@ -10,7 +10,7 @@ from sqlalchemy import func
 
 from extensions import db
 from models.category import ExpenseCategory
-from models.personal_expense import PersonalExpense
+from models.personal_expense_model import PersonalExpense
 from repositories.base import SqlAlchemyRepository
 
 

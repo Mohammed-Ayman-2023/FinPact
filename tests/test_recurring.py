@@ -3,7 +3,7 @@ from datetime import date
 from decimal import Decimal
 
 from extensions import db
-from models.personal_expense import PersonalExpense
+from models.personal_expense_model import PersonalExpense
 from models.recurring_expense import RecurringExpense
 
 
