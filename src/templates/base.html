@@ -26,7 +26,7 @@
       {% if current_user.is_authenticated %}
       <ul class="navbar-nav me-auto">
         <li class="nav-item"><a class="nav-link {% if request.blueprint == 'dashboard' %}active{% endif %}" href="{{ url_for('dashboard.index') }}"><i class="bi bi-speedometer2"></i>Dashboard</a></li>
-        <li class="nav-item"><a class="nav-link {% if request.blueprint in ['history', 'expenses'] %}active{% endif %}" href="{{ url_for('history.index') }}"><i class="bi bi-receipt"></i>My expenses</a></li>
+        <li class="nav-item"><a class="nav-link {% if request.blueprint in ['history', 'expenses', 'recurring', 'expense_export'] %}active{% endif %}" href="{{ url_for('history.index') }}"><i class="bi bi-receipt"></i>My expenses</a></li>
         <li class="nav-item"><a class="nav-link {% if request.blueprint == 'shared_expenses' %}active{% endif %}" href="{{ url_for('shared_expenses.index') }}"><i class="bi bi-people"></i>Shared expenses</a></li>
         <li class="nav-item"><a class="nav-link {% if request.blueprint == 'budgets' %}active{% endif %}" href="{{ url_for('budgets.index') }}"><i class="bi bi-piggy-bank"></i>Budgets</a></li>
         <li class="nav-item"><a class="nav-link {% if request.blueprint == 'analytics' %}active{% endif %}" href="{{ url_for('analytics.index') }}"><i class="bi bi-pie-chart"></i>Analytics</a></li>

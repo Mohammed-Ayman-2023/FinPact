@@ -12,6 +12,7 @@ USE finpact;
 -- Drop existing tables in child-to-parent order
 SET FOREIGN_KEY_CHECKS = 0;
 
+DROP TABLE IF EXISTS recurring_expenses;
 DROP TABLE IF EXISTS settlements;
 DROP TABLE IF EXISTS payment_records;
 DROP TABLE IF EXISTS shared_expense_participants;
@@ -232,3 +233,24 @@ CREATE TABLE settlements (
     CONSTRAINT fk_settlements_receiver
         FOREIGN KEY (receiverId) REFERENCES users(userId)
 ) ENGINE=InnoDB;
+
+-- ===================================================================== Bonus (SRS v2.0)
+-- 11. Recurring monthly expenses (FR-23)
+CREATE TABLE recurring_expenses (
+    recurringId INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+    amount DECIMAL(12,2) NOT NULL,
+    categoryId INT UNSIGNED NOT NULL,
+    description VARCHAR(255) NULL,
+    dayOfMonth TINYINT UNSIGNED NOT NULL,
+    startPeriod CHAR(7) NOT NULL,
+    lastGeneratedPeriod CHAR(7) NULL,
+    isActive BOOLEAN NOT NULL DEFAULT TRUE,
+    userId INT UNSIGNED NOT NULL,
+
+    CONSTRAINT check_recurring_day CHECK (dayOfMonth BETWEEN 1 AND 28),
+    CONSTRAINT check_recurring_amount CHECK (amount BETWEEN 0.01 AND 1000000.00),
+    INDEX idx_recurring_user (userId),
+    CONSTRAINT fk_recurring_category FOREIGN KEY (categoryId) REFERENCES expense_categories(categoryId),
+    CONSTRAINT fk_recurring_user FOREIGN KEY (userId) REFERENCES users(userId) ON DELETE CASCADE
+) ENGINE=InnoDB;
+

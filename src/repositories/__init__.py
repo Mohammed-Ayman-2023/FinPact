@@ -13,9 +13,10 @@ from repositories.budget_repository import BudgetRepository, LimitRepository
 from repositories.category_repository import CategoryRepository
 from repositories.expense_repository import ExpenseRepository
 from repositories.notification_repository import NotificationRepository
+from repositories.recurring_repository import RecurringRepository
 from repositories.shared_expense_repository import SettlementRepository, SharedExpenseRepository
 from repositories.user_repository import UserRepository
 
 __all__ = ["BudgetRepository", "LimitRepository", "CategoryRepository", "ExpenseRepository",
-           "NotificationRepository", "SettlementRepository",
+           "NotificationRepository", "RecurringRepository", "SettlementRepository",
            "SharedExpenseRepository", "UserRepository"]
