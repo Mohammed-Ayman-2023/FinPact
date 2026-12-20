@@ -1,6 +1,6 @@
 """MODEL layer: one file per entity (SDS Table 5). Importing this package registers every model."""
 from models.user_model import User  # noqa: F401
-from models.category import Category, ExpenseCategory  # noqa: F401
+from models.category_model import Category, ExpenseCategory  # noqa: F401
 from models.personal_expense_model import PersonalExpense  # noqa: F401
 from models.shared_expense import SharedExpense, SharedExpenseParticipant  # noqa: F401
 from models.payment import PaymentRecord  # noqa: F401
