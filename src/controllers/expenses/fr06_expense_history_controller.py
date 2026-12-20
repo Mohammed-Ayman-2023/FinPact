@@ -7,7 +7,7 @@ The page also applies the FR-08 search and filters.
 from flask import Blueprint, current_app, render_template, request
 from flask_login import current_user, login_required
 
-from forms.filter_form import FilterForm
+from controllers.expenses.fr08_search_filter_controller import read_filters
 from repositories import ExpenseRepository
 
 history_bp = Blueprint("history", __name__, url_prefix="/expenses")
@@ -16,13 +16,7 @@ history_bp = Blueprint("history", __name__, url_prefix="/expenses")
 @history_bp.route("/")
 @login_required
 def index():
-    form = FilterForm(request.args)
-    filters = {}
-    filtering = False
-    if form.is_active():
-        if form.validate():
-            filters, filtering = form.filters(), True
-        # invalid ranges: errors are shown and the normal history is listed
+    form, filters, filtering = read_filters(request.args)  # FR-08
 
     expenses = ExpenseRepository()
     count, total = expenses.count_and_total(current_user.userId, **filters)
