@@ -11,11 +11,10 @@ from flask_login import current_user, login_required
 
 from controllers.access_guard import get_member_or_404
 from controllers.shared.fr12_payments_controller import payment_form_for
+from controllers.shared.fr20_settlements_controller import settlement_form_for, settlements_newest_first
 from controllers.shared.shared_blueprint import ActionForm, shared_expenses_bp
-from forms.shared_expense_forms import SettlementForm
 from models import balances_model as balances
 from models.payment_reminder import REMINDER_COOLDOWN
-from models.settlement_model import max_settlement
 from models.shared_expense_model import SharedExpense
 from repositories import ActivityRepository, ReminderRepository, SharedExpenseRepository
 
@@ -45,14 +44,9 @@ def detail(shared_id):
     nets = balances.net_balances(bill)
     names = {p.userId: p.user.name for p in bill.participants}
     pay_form = payment_form_for(bill)  # FR-12
-    settle_form = None
+    settle_form = settlement_form_for(bill, nets, names)  # FR-20
+    settlements = settlements_newest_first(bill)
     my_net = nets.get(current_user.userId)
-    creditors = [(uid, names[uid]) for uid, n in nets.items() if n > 0 and uid != current_user.userId]
-    if my_net is not None and my_net < 0 and creditors:
-        settle_form = SettlementForm()
-        settle_form.receiver.choices = creditors
-        settle_form.amount.data = max_settlement(bill, current_user.userId, creditors[0][0]) or None
-    settlements = sorted(bill.settlements, key=lambda s: s.settlementId, reverse=True)
     # FR-24: a creditor sees the debtors and whether each can be reminded now (24-hour rule).
     debtors = []
     if my_net is not None and my_net > 0:
