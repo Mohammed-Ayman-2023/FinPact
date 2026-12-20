@@ -1,55 +1,96 @@
 {# Base layout (VIEW). Owner: Mohammed Ayman #}
 <!doctype html>
-<html lang="en">
+<html lang="en" data-bs-theme="light">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="csrf-token" content="{{ csrf_token() }}">
+  <meta name="theme-color" content="#ffffff">
   <title>{% block title %}FinPact{% endblock %} · FinPact</title>
+  <script>/* apply the saved theme before the page paints */
+    try { var t = localStorage.getItem("finpact-theme") || (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+          document.documentElement.setAttribute("data-bs-theme", t); } catch (e) {}</script>
   <link href="{{ url_for('static', filename='vendor/bootstrap/bootstrap.min.css') }}" rel="stylesheet">
   <link href="{{ url_for('static', filename='vendor/bootstrap-icons/bootstrap-icons.min.css') }}" rel="stylesheet">
   <link href="{{ url_for('static', filename='css/style.css') }}" rel="stylesheet">
 </head>
 <body class="bg-light">
-<nav class="navbar navbar-expand-md navbar-dark bg-finpact mb-4">
+<nav class="navbar navbar-expand-lg fp-nav mb-4 sticky-top">
   <div class="container">
-    <a class="navbar-brand fw-semibold" href="{{ url_for('dashboard.index') }}"><i class="bi bi-wallet2"></i> FinPact</a>
-    <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#nav"><span class="navbar-toggler-icon"></span></button>
+    <a class="navbar-brand fw-semibold" href="{{ url_for('dashboard.index') }}"><span class="brand-mark"><i class="bi bi-wallet2"></i></span> FinPact</a>
+    <div class="d-flex align-items-center gap-2 order-lg-last">
+      <button class="icon-btn" type="button" data-theme-toggle title="Switch light / dark theme" aria-label="Switch light or dark theme"><i data-theme-icon class="bi bi-moon-stars"></i></button>
+      <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#nav" aria-controls="nav" aria-expanded="false" aria-label="Open menu"><span class="navbar-toggler-icon"></span></button>
+    </div>
     <div class="collapse navbar-collapse" id="nav">
       {% if current_user.is_authenticated %}
       <ul class="navbar-nav me-auto">
-        <li class="nav-item"><a class="nav-link {% if request.blueprint == 'dashboard' %}active{% endif %}" href="{{ url_for('dashboard.index') }}">Dashboard</a></li>
-        <li class="nav-item"><a class="nav-link {% if request.blueprint in ['history', 'expenses'] %}active{% endif %}" href="{{ url_for('history.index') }}">My expenses</a></li>
-        <li class="nav-item"><a class="nav-link {% if request.blueprint == 'shared_expenses' %}active{% endif %}" href="{{ url_for('shared_expenses.index') }}">Shared expenses</a></li>
+        <li class="nav-item"><a class="nav-link {% if request.blueprint == 'dashboard' %}active{% endif %}" href="{{ url_for('dashboard.index') }}"><i class="bi bi-speedometer2"></i>Dashboard</a></li>
+        <li class="nav-item"><a class="nav-link {% if request.blueprint in ['history', 'expenses'] %}active{% endif %}" href="{{ url_for('history.index') }}"><i class="bi bi-receipt"></i>My expenses</a></li>
+        <li class="nav-item"><a class="nav-link {% if request.blueprint == 'shared_expenses' %}active{% endif %}" href="{{ url_for('shared_expenses.index') }}"><i class="bi bi-people"></i>Shared expenses</a></li>
+        <li class="nav-item"><a class="nav-link {% if request.blueprint == 'budgets' %}active{% endif %}" href="{{ url_for('budgets.index') }}"><i class="bi bi-piggy-bank"></i>Budgets</a></li>
+        <li class="nav-item"><a class="nav-link {% if request.blueprint == 'analytics' %}active{% endif %}" href="{{ url_for('analytics.index') }}"><i class="bi bi-pie-chart"></i>Analytics</a></li>
+        <li class="nav-item"><a class="nav-link {% if request.blueprint == 'trends' %}active{% endif %}" href="{{ url_for('trends.index') }}"><i class="bi bi-graph-up-arrow"></i>Trends</a></li>
+        <li class="nav-item"><a class="nav-link {% if request.blueprint == 'notifications' %}active{% endif %}" href="{{ url_for('notifications.index') }}"><i class="bi bi-bell"></i>Notifications{% if nav_unread_count %} <span class="badge text-bg-warning" id="unread-badge">{{ nav_unread_count }}</span>{% endif %}</a></li>
       </ul>
-      <span class="navbar-text text-white me-3"><i class="bi bi-person-circle"></i> {{ current_user.name }}</span>
-      <form method="post" action="{{ url_for('auth.logout') }}" class="d-inline">
-        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-        <button class="btn btn-outline-light btn-sm" type="submit">Log out</button>
-      </form>
+      <div class="d-flex align-items-center gap-2 mt-2 mt-lg-0 me-lg-2">
+        <span class="navbar-text d-flex align-items-center gap-2 fw-semibold"><span class="avatar">{{ current_user.name[:1]|upper }}</span><span class="d-lg-none d-xl-inline">{{ current_user.name }}</span></span>
+        <form method="post" action="{{ url_for('auth.logout') }}" class="d-inline">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <button class="btn btn-outline-secondary btn-sm" type="submit" title="Log out"><i class="bi bi-box-arrow-right"></i> Log out</button>
+        </form>
+      </div>
       {% else %}
-      <ul class="navbar-nav ms-auto">
-        <li class="nav-item"><a class="nav-link" href="{{ url_for('auth.login') }}">Log in</a></li>
-        <li class="nav-item"><a class="nav-link" href="{{ url_for('auth.register') }}">Register</a></li>
+      <ul class="navbar-nav ms-auto me-lg-2">
+        <li class="nav-item"><a class="nav-link {% if request.endpoint == 'auth.login' %}active{% endif %}" href="{{ url_for('auth.login') }}"><i class="bi bi-box-arrow-in-right"></i>Log in</a></li>
+        <li class="nav-item"><a class="nav-link {% if request.endpoint == 'auth.register' %}active{% endif %}" href="{{ url_for('auth.register') }}"><i class="bi bi-person-plus"></i>Register</a></li>
       </ul>
       {% endif %}
     </div>
   </div>
 </nav>
 
-<main class="container pb-5">
+<div class="flash-stack" aria-live="polite">
   {% with messages = get_flashed_messages(with_categories=true) %}
     {% for category, message in messages %}
       <div class="alert alert-{{ category }} alert-dismissible fade show" role="alert">
+        <i class="bi {% if category == 'success' %}bi-check-circle-fill{% elif category == 'danger' %}bi-x-octagon-fill{% elif category == 'warning' %}bi-exclamation-triangle-fill{% else %}bi-info-circle-fill{% endif %} me-1"></i>
         {{ message }}
         <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
       </div>
     {% endfor %}
   {% endwith %}
+</div>
+
+<main class="container pb-5">
   {% block content %}{% endblock %}
 </main>
 
+{% if current_user.is_authenticated and request.endpoint not in ['expenses.add_expense'] %}
+<a class="fab" href="{{ url_for('expenses.add_expense') }}" title="Add expense" aria-label="Add expense" data-bs-toggle="tooltip" data-bs-placement="left"><i class="bi bi-plus-lg"></i></a>
+{% endif %}
+
+<footer class="site-footer">
+  <div class="container d-flex flex-wrap justify-content-between gap-2">
+    <span><i class="bi bi-shield-lock"></i> FinPact records expenses and balances only. No money is ever transferred.</span>
+    <span>CSAI 203 · Zewail City · 2026</span>
+  </div>
+</footer>
+
+<div class="modal fade" id="confirmModal" tabindex="-1" aria-labelledby="confirmTitle" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered"><div class="modal-content">
+    <div class="modal-header border-0"><h2 class="modal-title h5" id="confirmTitle"><i class="bi bi-question-circle text-warning"></i> Please confirm</h2>
+      <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button></div>
+    <div class="modal-body" data-confirm-text></div>
+    <div class="modal-footer border-0">
+      <button type="button" class="btn btn-light" data-bs-dismiss="modal">Cancel</button>
+      <button type="button" class="btn btn-danger" data-confirm-ok>Yes, continue</button>
+    </div>
+  </div></div>
+</div>
+
 <script src="{{ url_for('static', filename='vendor/bootstrap/bootstrap.bundle.min.js') }}"></script>
+<script src="{{ url_for('static', filename='js/app.js') }}"></script>
 {% block scripts %}{% endblock %}
 </body>
 </html>
