@@ -12,37 +12,7 @@
 
 <div class="row g-3">
   <div class="col-lg-7">
-    <div class="card shadow-sm mb-3"><div class="card-body">
-      <h2 class="h6">Shares and balances</h2>
-      <table class="table table-sm align-middle mb-2">
-        <thead><tr><th>Person</th><th class="text-end">Share</th><th class="text-end">Paid</th><th class="text-end">Balance</th>{% if can_edit %}<th></th>{% endif %}</tr></thead>
-        <tbody>
-        {% for p in bill.participants %}
-        {% set paid = bill.payments|selectattr("payerId", "equalto", p.userId)|map(attribute="amount")|sum %}
-        <tr>
-          <td>{{ p.user.name }}{% if p.userId == bill.creatorId %} <span class="badge text-bg-light">creator</span>{% endif %}</td>
-          <td class="text-end">{{ p.shareAmount|money }}</td>
-          <td class="text-end">{{ paid|money }}</td>
-          <td class="text-end {% if nets[p.userId] < 0 %}text-danger{% elif nets[p.userId] > 0 %}text-success{% endif %}">{{ nets[p.userId]|money }}</td>
-          {% if can_edit %}<td class="text-end">
-            {% if p.userId != bill.creatorId %}
-            <form method="post" action="{{ url_for('shared_expenses.remove_participant', shared_id=bill.sharedExpenseId, user_id=p.userId) }}" data-confirm="Remove {{ p.user.name|e }} from this shared expense?">
-              <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-              <button class="btn btn-sm btn-outline-danger" type="submit" aria-label="Remove">&times;</button>
-            </form>{% endif %}
-          </td>{% endif %}
-        </tr>
-        {% endfor %}
-        </tbody>
-      </table>
-      {% if can_edit %}
-      <form method="post" action="{{ url_for('shared_expenses.add_participant', shared_id=bill.sharedExpenseId) }}" class="input-group input-group-sm">
-        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-        <input type="email" name="email" class="form-control" placeholder="Add participant by exact email" required>
-        <button class="btn btn-outline-primary" type="submit">Add</button>
-      </form>
-      {% endif %}
-    </div></div>
+    {% include "shared/_fr10_participants_view.html" %}
 
     <div class="card shadow-sm"><div class="card-body">
       <h2 class="h6">Who owes whom</h2>

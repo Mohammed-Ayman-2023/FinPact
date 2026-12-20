@@ -1,0 +1,12 @@
+{# FR-10 Add participants by exact email while creating (VIEW). Owner: Haneen Abd El-Karim Mohamed.
+   static/js/shared_form.js calls the FR-10 lookup route #}
+<h2 class="h6 mt-2">Participants <span class="text-muted small">(2 to 20, you included)</span></h2>
+{% if not editing %}
+<div class="input-group mb-2">
+  <input type="email" class="form-control" id="lookupEmail" placeholder="Friend's exact email">
+  <button class="btn btn-outline-primary" type="button" id="lookupBtn">Add</button>
+</div>
+<div class="small mb-2" id="lookupMsg"></div>
+{% else %}
+<p class="small text-muted">Add or remove people from the shared expense page.</p>
+{% endif %}

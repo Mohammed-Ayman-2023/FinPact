@@ -26,16 +26,7 @@
       <div class="col-md-7">{{ field(form.description) }}</div>
     </div>
 
-    <h2 class="h6 mt-2">Participants <span class="text-muted small">(2 to 20, you included)</span></h2>
-    {% if not editing %}
-    <div class="input-group mb-2">
-      <input type="email" class="form-control" id="lookupEmail" placeholder="Friend's exact email">
-      <button class="btn btn-outline-primary" type="button" id="lookupBtn">Add</button>
-    </div>
-    <div class="small mb-2" id="lookupMsg"></div>
-    {% else %}
-    <p class="small text-muted">Add or remove people from the shared expense page.</p>
-    {% endif %}
+    {% include "shared/_fr10_participant_picker_view.html" %}
 
     <div class="mb-2">
       {% for choice in form.split_mode %}
