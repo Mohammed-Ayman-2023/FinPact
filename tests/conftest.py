@@ -8,7 +8,6 @@ from decimal import Decimal
 import pytest
 
 from app import create_app
-from config import TestConfig
 from extensions import db
 from models.category import FIXED_CATEGORIES, ExpenseCategory
 from models.personal_expense import PersonalExpense
@@ -19,7 +18,7 @@ PASSWORD = "Secret123"
 
 @pytest.fixture
 def app():
-    app = create_app(TestConfig)
+    app = create_app("testing")
     with app.app_context():
         db.create_all()
         for i, name in enumerate(FIXED_CATEGORIES, start=1):
