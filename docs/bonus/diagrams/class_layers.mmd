@@ -1,0 +1,151 @@
+classDiagram
+direction TB
+namespace Factory_1B {
+  class AppFactory["app.create_app(config_name)"] {
+    +create_app(config_name) Flask
+    -register_error_pages(app)
+    -register_template_helpers(app)
+    -register_cli(app)
+  }
+  class Config {
+    +SECRET_KEY
+    +SQLALCHEMY_DATABASE_URI
+    +PERMANENT_SESSION_LIFETIME
+  }
+  class DevelopmentConfig {
+    +DEBUG = True
+  }
+  class TestingConfig { +TESTING = True
+    +SQLALCHEMY_DATABASE_URI = sqlite memory }
+  class ProductionConfig { +DEBUG = False
+    +check(app) }
+  class Extensions["extensions"] {
+    +db
+    +bcrypt
+    +csrf
+    +login_manager
+    +server_session
+  }
+  class Wsgi["wsgi"] {
+    +app = create_app(FLASK_CONFIG)
+  }
+}
+namespace Blueprints_1A {
+  class ControllersPkg["controllers"] {
+    +register_blueprints(app)
+  }
+  class AuthPkg["controllers.auth"] {
+    +auth_bp
+    +account_bp
+  }
+  class ExpensesPkg["controllers.expenses"] {
+    +expenses_bp
+    +history_bp
+    +expense_export_bp
+    +recurring_bp
+  }
+  class SharedPkg["controllers.shared"] {
+    +shared_expenses_bp
+  }
+  class BudgetsPkg["controllers.budgets"] {
+    +budgets_bp
+    +notifications_bp
+  }
+  class InsightsPkg["controllers.insights"] {
+    +dashboard_bp
+    +analytics_bp
+    +trends_bp
+  }
+  class AccessGuard {
+    +get_owned_or_404(model, id)
+    +get_member_or_404(model, id)
+  }
+}
+namespace Repositories_1C {
+  class SqlAlchemyRepository {
+    #model
+    +get(id) +scalars(stmt) +scalar(stmt) +paginate(stmt, page, per_page)
+    +add(entity) +delete(entity) +flush() +commit() +rollback() +save(entity)
+  }
+  class UserRepository {
+    +find_by_email(email)
+    +create(name, email, pw)
+    +update_name(user, name)
+    +change_password(user, pw)
+  }
+  class ExpenseRepository {
+    +history_statement(uid, filters)
+    +history_page(uid, page, n, filters)
+    +list_for_user(uid, filters)
+    +recent(uid, n)
+    +count_and_total(uid, filters)
+    +totals_by_category(uid, from, to)
+  }
+  class BudgetRepository {
+    +for_user_period(uid, period)
+  }
+  class LimitRepository {
+    +for_budget_category(bid, cid)
+  }
+  class NotificationRepository {
+    +list_for_user(uid)
+    +unread_for_user(uid)
+    +unread_count(uid)
+    +owner_id(n)
+  }
+  class SharedExpenseRepository {
+    +for_user(uid)
+  }
+  class SettlementRepository
+  class ReminderRepository {
+    +list_for_user(uid)
+    +unread_for_user(uid)
+    +unread_count(uid)
+    +sent_for_bill(id)
+  }
+  class ActivityRepository {
+    +for_bill(id, limit)
+  }
+  class RecurringRepository {
+    +list_for_user(uid)
+  }
+  class CategoryRepository {
+    +all_ordered()
+  }
+}
+Config <|-- DevelopmentConfig
+Config <|-- TestingConfig
+Config <|-- ProductionConfig
+AppFactory ..> Config : get_config(name)
+AppFactory ..> Extensions : init_app(app)
+AppFactory ..> ControllersPkg : register_blueprints
+Wsgi ..> AppFactory
+ControllersPkg *-- AuthPkg
+ControllersPkg *-- ExpensesPkg
+ControllersPkg *-- SharedPkg
+ControllersPkg *-- BudgetsPkg
+ControllersPkg *-- InsightsPkg
+SqlAlchemyRepository <|-- UserRepository
+SqlAlchemyRepository <|-- ExpenseRepository
+SqlAlchemyRepository <|-- BudgetRepository
+SqlAlchemyRepository <|-- LimitRepository
+SqlAlchemyRepository <|-- NotificationRepository
+SqlAlchemyRepository <|-- SharedExpenseRepository
+SqlAlchemyRepository <|-- SettlementRepository
+SqlAlchemyRepository <|-- ReminderRepository
+SqlAlchemyRepository <|-- ActivityRepository
+SqlAlchemyRepository <|-- RecurringRepository
+SqlAlchemyRepository <|-- CategoryRepository
+SqlAlchemyRepository ..> Extensions : db.session
+AuthPkg ..> UserRepository
+ExpensesPkg ..> ExpenseRepository
+ExpensesPkg ..> RecurringRepository
+ExpensesPkg ..> CategoryRepository
+SharedPkg ..> SharedExpenseRepository
+SharedPkg ..> ReminderRepository
+SharedPkg ..> ActivityRepository
+SharedPkg ..> AccessGuard
+BudgetsPkg ..> BudgetRepository
+BudgetsPkg ..> NotificationRepository
+InsightsPkg ..> ExpenseRepository
+AccessGuard ..> SqlAlchemyRepository
