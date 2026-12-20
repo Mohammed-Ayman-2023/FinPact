@@ -1,4 +1,9 @@
-"""Expense history with search and filters (FR-06, FR-08). Owner: Mohammed Ayman."""
+"""FR-06 Expense history (CONTROLLER). Owner: Mohammed Ayman.
+
+Model: repositories/expense_repository.py (history_page, count_and_total), models/personal_expense_model.py
+View:  templates/expenses/fr06_expense_history_view.html
+The page also applies the FR-08 search and filters.
+"""
 from flask import Blueprint, current_app, render_template, request
 from flask_login import current_user, login_required
 
