@@ -1,4 +1,8 @@
-"""Budget routes (FR-16). Owner: Jumana Mostafa Kamel."""
+"""FR-16 Budget usage (CONTROLLER). Owner: Jumana Mostafa Kamel.
+
+Model: models/budget_monitor_model.py (BudgetMonitor)
+View:  templates/budgets/fr16_budget_usage_view.html; the dashboard card is templates/dashboard/_fr16_budget_usage_view.html
+"""
 from datetime import date
 
 from flask import abort, render_template, request
