@@ -2,7 +2,8 @@
 from controllers.expenses.export import expense_export_bp
 from controllers.expenses.fr06_expense_history_controller import history_bp
 from controllers.expenses.recurring import recurring_bp
-from controllers.expenses.routes import expenses_bp
+from controllers.expenses import fr03_add_expense_controller, routes  # noqa: F401  (register the routes)
+from controllers.expenses.expenses_blueprint import expenses_bp
 
 # recurring_bp is registered before expenses_bp so /expenses/recurring/ is matched first.
 BLUEPRINTS = (recurring_bp, expense_export_bp, expenses_bp, history_bp)
