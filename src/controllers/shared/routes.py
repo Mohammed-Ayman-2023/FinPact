@@ -9,6 +9,7 @@ from forms.shared_expense_forms import PaymentForm, SettlementForm, SharedExpens
 from models import balances
 from models.settlement import Settlement, SettlementError, decide_settlement, max_settlement, record_settlement
 from models.shared_expense import SharedExpense, SharedExpenseError
+from patterns.split_strategy import get_split_strategy
 from repositories import SettlementRepository, SharedExpenseRepository, UserRepository
 
 shared_expenses_bp = Blueprint("shared_expenses", __name__, url_prefix="/shared")
@@ -138,9 +139,8 @@ def edit(shared_id):
     form = SharedExpenseForm(obj=bill)
     current_shares = {p.userId: p.shareAmount for p in bill.participants}
     if not form.is_submitted():
-        from models.split import equal_split
-        form.split_mode.data = ("equal" if current_shares == equal_split(bill.totalAmount, bill.participant_ids,
-                                                                         bill.creatorId) else "custom")
+        equal = get_split_strategy("equal").split(bill.totalAmount, bill.participant_ids, bill.creatorId)
+        form.split_mode.data = "equal" if current_shares == equal else "custom"
     if form.validate_on_submit():
         try:
             bill.update_details(current_user.userId, form.title.data, form.totalAmount.data, form.date.data,
