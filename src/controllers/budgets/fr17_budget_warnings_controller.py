@@ -1,5 +1,11 @@
 
-"""Budget notification routes (FR-17)."""
+"""FR-17 Budget warnings and notifications (CONTROLLER). Owner: Jumana Mostafa Kamel.
+
+Model: models/budget_warnings_model.py (check_thresholds), models/budget_notification_model.py (BudgetNotification),
+       repositories/notification_repository.py
+View:  templates/notifications/fr17_budget_warnings_view.html; the dashboard card is
+       templates/dashboard/_fr17_budget_warnings_view.html
+"""
 
 from flask import (
     Blueprint,
