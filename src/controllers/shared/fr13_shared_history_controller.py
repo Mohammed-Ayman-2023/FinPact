@@ -4,19 +4,17 @@ Model: models/shared_expense_model.py (SharedExpense), models/balances_model.py,
 View:  templates/shared/fr13_shared_history_view.html, templates/shared/fr13_shared_expense_detail_view.html
 The detail page also shows the FR-10, FR-12, FR-20, FR-24 and FR-25 sections.
 """
-from datetime import datetime
-
 from flask import render_template, request
 from flask_login import current_user, login_required
 
 from controllers.access_guard import get_member_or_404
 from controllers.shared.fr12_payments_controller import payment_form_for
 from controllers.shared.fr20_settlements_controller import settlement_form_for, settlements_newest_first
+from controllers.shared.fr24_settlement_reminders_controller import debtors_for
 from controllers.shared.shared_blueprint import ActionForm, shared_expenses_bp
 from models import balances_model as balances
-from models.payment_reminder_model import REMINDER_COOLDOWN
 from models.shared_expense_model import SharedExpense
-from repositories import ActivityRepository, ReminderRepository, SharedExpenseRepository
+from repositories import ActivityRepository, SharedExpenseRepository
 
 
 # --------------------------------------------------------------------------- list / create
@@ -46,19 +44,7 @@ def detail(shared_id):
     pay_form = payment_form_for(bill)  # FR-12
     settle_form = settlement_form_for(bill, nets, names)  # FR-20
     settlements = settlements_newest_first(bill)
-    my_net = nets.get(current_user.userId)
-    # FR-24: a creditor sees the debtors and whether each can be reminded now (24-hour rule).
-    debtors = []
-    if my_net is not None and my_net > 0:
-        last_sent = {}
-        for r in ReminderRepository().sent_for_bill(bill.sharedExpenseId):
-            last_sent.setdefault(r.toUserId, r.createdAt)
-        now = datetime.now()
-        for uid, n in nets.items():
-            if n < 0:
-                sent = last_sent.get(uid)
-                debtors.append({"userId": uid, "name": names[uid], "owes": -n, "last_sent": sent,
-                                "can_remind": sent is None or now - sent >= REMINDER_COOLDOWN})
+    debtors = debtors_for(bill, nets, names)  # FR-24
     activity = ActivityRepository().for_bill(bill.sharedExpenseId)  # FR-25, newest first
     return render_template("shared/fr13_shared_expense_detail_view.html", bill=bill, nets=nets, names=names,
                            settle_form=settle_form, settlements=settlements, debtors=debtors,

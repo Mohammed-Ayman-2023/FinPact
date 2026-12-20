@@ -157,22 +157,3 @@ def inject_unread_count():
     return {"nav_unread_count": 0}
 
 
-# FR-24 (bonus): mark one payment reminder as read
-@notifications_bp.route("/reminders/<int:reminder_id>/read", methods=["POST"])
-@login_required
-def mark_reminder_read(reminder_id):
-    if not NotificationActionForm().validate_on_submit():
-        abort(400)
-    reminder = reminder_repo.get(reminder_id)
-    if reminder is None:
-        abort(404)
-    if reminder.toUserId != current_user.userId:
-        abort(403)
-    try:
-        reminder.isRead = True
-        reminder_repo.commit()
-        flash("Reminder marked as read.", "success")
-    except SQLAlchemyError:
-        reminder_repo.rollback()
-        flash("An error occurred while updating the reminder.", "danger")
-    return redirect(url_for("notifications.index"))
