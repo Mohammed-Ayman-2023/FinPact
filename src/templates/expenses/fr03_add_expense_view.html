@@ -33,14 +33,7 @@
             {% endfor %}
         </div>
 
-        <div class="mb-3">
-            {{ form.categoryId.label(class="form-label") }}
-            {{ form.categoryId(class="form-select") }}
-
-            {% for error in form.categoryId.errors %}
-                <div class="text-danger">{{ error }}</div>
-            {% endfor %}
-        </div>
+        {% include "expenses/_fr07_category_select_view.html" %}
 
         <div class="mb-3">
             {{ form.description.label(class="form-label") }}
