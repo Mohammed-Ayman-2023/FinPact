@@ -27,5 +27,5 @@ def index():
 
     # keep the filters in the page links
     args = {k: v for k, v in request.args.to_dict(flat=False).items() if k != "page"}
-    return render_template("expenses/history.html", form=form, pagination=pagination, filtering=filtering,
+    return render_template("expenses/fr06_expense_history_view.html", form=form, pagination=pagination, filtering=filtering,
                            count=count, total=total, link_args=args)
