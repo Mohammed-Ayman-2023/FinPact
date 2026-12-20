@@ -42,6 +42,6 @@ def index():
         date_to = date.fromordinal(nxt.toordinal() - 1)
         label = date_from.strftime("%B %Y")
     total, rows = spending_analytics.by_category(current_user.userId, date_from, date_to)
-    return render_template("analytics/index.html", rows=rows, total=total, label=label, error=error, month=month,
+    return render_template("analytics/fr18_spending_analytics_view.html", rows=rows, total=total, label=label, error=error, month=month,
                            date_from=request.args.get("from", ""), date_to=request.args.get("to", ""),
                            labels=[r["category"] for r in rows], values=[float(r["total"]) for r in rows])
