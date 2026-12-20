@@ -40,7 +40,7 @@ def confirm_delete_expense(expense_id):
     form = DeleteExpenseForm()
 
     return render_template(
-        "expenses/delete.html",
+        "expenses/fr05_delete_expense_view.html",
         expense=expense,
         form=form
     )
