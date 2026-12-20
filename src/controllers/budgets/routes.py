@@ -120,7 +120,7 @@ def set_budget():
 
                 if form.confirm_update.data != "yes":
                     return render_template(
-                        "budgets/set.html",
+                        "budgets/fr14_monthly_budget_view.html",
                         form=form,
                         existing_budget=budget,
                         confirm_update=True
@@ -152,7 +152,7 @@ def set_budget():
                 )
 
                 return render_template(
-                    "budgets/set.html",
+                    "budgets/fr14_monthly_budget_view.html",
                     form=form
                 )
 
@@ -187,7 +187,7 @@ def set_budget():
             )
 
     return render_template(
-        "budgets/set.html",
+        "budgets/fr14_monthly_budget_view.html",
         form=form
     )
 
