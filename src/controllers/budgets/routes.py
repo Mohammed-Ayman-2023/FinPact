@@ -97,7 +97,7 @@ def manage_limits(period):
                 )
 
                 return render_template(
-                    "budgets/limits.html",
+                    "budgets/fr15_category_limits_view.html",
                     form=form,
                     budget=budget
                 )
@@ -147,7 +147,7 @@ def manage_limits(period):
             )
 
     return render_template(
-        "budgets/limits.html",
+        "budgets/fr15_category_limits_view.html",
         form=form,
         budget=budget
     )
