@@ -15,7 +15,7 @@ from controllers.shared.shared_blueprint import ActionForm, shared_expenses_bp
 from forms.shared_expense_forms import SettlementForm
 from models import balances_model as balances
 from models.payment_reminder import REMINDER_COOLDOWN
-from models.settlement import max_settlement
+from models.settlement_model import max_settlement
 from models.shared_expense_model import SharedExpense
 from repositories import ActivityRepository, ReminderRepository, SharedExpenseRepository
 

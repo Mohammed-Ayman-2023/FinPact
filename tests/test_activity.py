@@ -6,7 +6,7 @@ import pytest
 
 from extensions import db
 from models.payment_reminder import ReminderError, send_reminder
-from models.settlement import decide_settlement, record_settlement
+from models.settlement_model import decide_settlement, record_settlement
 from models.shared_activity import SharedActivity
 from models.shared_expense_model import SharedExpense, SharedExpenseError
 from repositories import ActivityRepository

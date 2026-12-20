@@ -1,5 +1,5 @@
 """Shared expenses, participants' users and settlements (FR-09 to FR-13, FR-20). Owner: Haneen Abd El-Karim Mohamed."""
-from models.settlement import Settlement
+from models.settlement_model import Settlement
 from models.shared_expense_model import SharedExpense
 from models.user_model import User
 from repositories.base import SqlAlchemyRepository
