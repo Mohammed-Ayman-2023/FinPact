@@ -34,7 +34,8 @@
 
 {% if pagination.items %}
 <div class="card shadow-sm"><div class="table-responsive">
-<table class="table table-hover align-middle mb-0">
+<div class="mb-2"><div class="input-group input-group-sm" style="max-width:22rem"><span class="input-group-text"><i class="bi bi-funnel"></i></span><input type="search" class="form-control" placeholder="Quick filter on this page" data-filter-target="#history-table" aria-label="Quick filter on this page"></div></div>
+<table id="history-table" class="table table-hover align-middle mb-0">
   <thead class="table-light"><tr><th>Date</th><th>Category</th><th>Description</th><th class="text-end">Amount</th><th class="text-end">Actions</th></tr></thead>
   <tbody>
   {% for e in pagination.items %}

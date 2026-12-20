@@ -1,0 +1,6 @@
+4000 requests in 97.0 s (10 users x 100 loops)
+operation                    n    mean     p95 errors  result
+Dashboard                 1000   0.235   0.349      0  PASS
+FR-03 save expense        1000   0.289   0.425      0  PASS
+FR-06 view history        1000   0.146   0.230      0  PASS
+FR-13 shared details      1000   0.151   0.240      0  PASS

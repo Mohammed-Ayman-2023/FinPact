@@ -1,6 +1,18 @@
 # Running FinPact locally
 
-This guide starts FinPact on a clean Windows, macOS or Linux machine. Docker and CI are Phase 5.
+This guide starts FinPact on a clean Windows, macOS or Linux machine, either with Docker (section 0) or locally (sections 1–7).
+
+## 0. Run with Docker
+
+Install Docker Desktop, then from the project root:
+
+```bash
+docker compose up --build
+```
+
+Open **https://localhost:5000**, accept the certificate warning and log in with `mohammed@finpact.com` / `FinPactDemo1`. The `db` service runs MySQL 8 and loads `src/database/schema.sql` and `seed.sql` the first time. `docker compose down -v` deletes the data so the next start is fresh.
+
+To build only the web image: `docker build -t finpact .`
 
 ## 1. Install
 

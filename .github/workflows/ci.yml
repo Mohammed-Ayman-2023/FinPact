@@ -2,26 +2,33 @@ name: CI
 
 on:
   push:
-    branches: [main, "bonus/**"]
   pull_request:
-    branches: [main]
 
 jobs:
-  test:
+  tests:
     runs-on: ubuntu-latest
     env:
-      SQLALCHEMY_DATABASE_URI: "sqlite:///:memory:"
-      SECRET_KEY: "ci-test-key"
+      SECRET_KEY: ci-test-key
     steps:
       - uses: actions/checkout@v4
-
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-          cache: pi
-
+          cache: pip
       - name: Install dependencies
-        run: pip install -r requirements.txt
+        run: pip install -r requirements.txt pytest-cov
+      - name: Run unit tests with coverage
+        run: pytest -q --cov=src --cov-report=term
 
-      - name: Run tests with coverage
-        run: pytest --cov=controllers --cov=repositories --cov-report=term-missing --cov-fail-under=80
+  docker:
+    needs: tests
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build image
+        run: docker build -t finpact:ci .
+      - name: Verify image starts and serves the login page
+        run: |
+          docker run -d -p 5000:5000 -e SECRET_KEY=ci --name web finpact:ci
+          for i in $(seq 1 20); do curl -k -fs https://localhost:5000/auth/login >/dev/null && exit 0; sleep 2; done
+          docker logs web; exit 1

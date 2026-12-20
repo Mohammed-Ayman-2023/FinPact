@@ -1,4 +1,3 @@
-
 """FinPact application factory. Owner: Mohammed Ayman.
 
 Run from the src/ folder:
@@ -13,19 +12,15 @@ from flask import Flask, render_template
 
 from config import Config
 from extensions import bcrypt, csrf, db, login_manager, server_session
-from controllers.expense_export import expense_export_bp
-from controllers.recurring_expenses import recurring_bp
 
 
 def create_app(config_class=Config):
     app = Flask(__name__)
     app.config.from_object(config_class)
 
-    # Server-side session store.
+    # Server-side session store (one small file per session).
     os.makedirs(app.config["SESSION_FOLDER"], exist_ok=True)
-    app.config["SESSION_CACHELIB"] = FileSystemCache(
-        app.config["SESSION_FOLDER"], threshold=1000
-    )
+    app.config["SESSION_CACHELIB"] = FileSystemCache(app.config["SESSION_FOLDER"], threshold=1000)
 
     db.init_app(app)
     bcrypt.init_app(app)
@@ -33,7 +28,7 @@ def create_app(config_class=Config):
     login_manager.init_app(app)
     server_session.init_app(app)
 
-    import models  # noqa: F401
+    import models  # noqa: F401  (registers all models and the user loader)
 
     from controllers.auth import auth_bp
     from controllers.dashboard import dashboard_bp
@@ -42,7 +37,9 @@ def create_app(config_class=Config):
     from controllers.shared_expenses import shared_expenses_bp
     from controllers.budgets import budgets_bp
     from controllers.notifications import notifications_bp
-
+    from controllers.analytics import analytics_bp
+    from controllers.trends import trends_bp
+    
     app.register_blueprint(auth_bp)
     app.register_blueprint(dashboard_bp)
     app.register_blueprint(expenses_bp)
@@ -50,13 +47,14 @@ def create_app(config_class=Config):
     app.register_blueprint(shared_expenses_bp)
     app.register_blueprint(budgets_bp)
     app.register_blueprint(notifications_bp)
-    app.register_blueprint(expense_export_bp)
-    app.register_blueprint(recurring_bp)
+    app.register_blueprint(analytics_bp)
+    app.register_blueprint(trends_bp)
+    
+    
 
     register_error_pages(app)
     register_template_helpers(app)
     register_cli(app)
-
     return app
 
 

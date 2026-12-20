@@ -12,6 +12,8 @@ from models import balances, expense_query
 from models.shared_expense import SharedExpense
 from models.budget_monitor import BudgetMonitor
 from models.budget_notification import BudgetNotification
+from models.spending_analytics import by_category
+from models.spending_trends import last_six_months
 
 
 dashboard_bp = Blueprint("dashboard", __name__)
@@ -62,8 +64,16 @@ def index():
         current_user.userId
     )
 
+    # Dashboard charts (reuse FR-18 analytics and FR-19 trends): this month by category, last six months.
+    _, category_rows = by_category(current_user.userId, first, last)
+    chart_categories = [{"label": r["category"], "total": float(r["total"])} for r in category_rows]
+    chart_trend = [{"label": period, "total": float(total)}
+                   for period, total in last_six_months(current_user.userId, current_period)]
+
     return render_template(
         "dashboard/index.html",
+        chart_categories=chart_categories,
+        chart_trend=chart_trend,
         month_total=month_total,
         month_name=today.strftime("%B %Y"),
         recent=recent,
