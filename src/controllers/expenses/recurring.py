@@ -73,7 +73,7 @@ def index():
     items = recurring_repo.list_for_user(current_user.userId)
 
     return render_template(
-        "recurring/index.html",
+        "recurring/fr23_recurring_expenses_view.html",
         items=items
     )
 
@@ -119,7 +119,7 @@ def add():
             )
 
     return render_template(
-        "recurring/add.html",
+        "recurring/fr23_add_recurring_expense_view.html",
         form=form
     )
 
