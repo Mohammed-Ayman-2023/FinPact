@@ -1,6 +1,5 @@
-"""Shared-expense routes (FR-11, FR-12, FR-13, FR-20, FR-24, FR-25). Owner: Haneen Abd El-Karim Mohamed."""
+"""Shared-expense routes (FR-12, FR-13, FR-20, FR-24, FR-25). Owner: Haneen Abd El-Karim Mohamed."""
 from datetime import datetime
-from decimal import Decimal, InvalidOperation
 
 from flask import abort, flash, redirect, render_template, request, url_for
 from flask_login import current_user, login_required
@@ -13,17 +12,6 @@ from models.settlement import SettlementError, decide_settlement, max_settlement
 from models.shared_expense_model import SharedExpense, SharedExpenseError
 from models.payment_reminder import REMINDER_COOLDOWN, ReminderError, send_reminder
 from repositories import ActivityRepository, ReminderRepository, SettlementRepository, SharedExpenseRepository
-
-
-def _read_custom_shares(user_ids):
-    shares = {}
-    for uid in user_ids:
-        raw = (request.form.get(f"share_{uid}") or "").strip()
-        try:
-            shares[uid] = Decimal(raw) if raw else None
-        except InvalidOperation:
-            shares[uid] = None
-    return shares
 
 
 def _read_payer():
