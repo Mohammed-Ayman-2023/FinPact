@@ -1,8 +1,8 @@
-"""Shared-expense routes (FR-10, FR-11, FR-12, FR-13, FR-20, FR-24, FR-25). Owner: Haneen Abd El-Karim Mohamed."""
+"""Shared-expense routes (FR-11, FR-12, FR-13, FR-20, FR-24, FR-25). Owner: Haneen Abd El-Karim Mohamed."""
 from datetime import datetime
 from decimal import Decimal, InvalidOperation
 
-from flask import abort, flash, jsonify, redirect, render_template, request, url_for
+from flask import abort, flash, redirect, render_template, request, url_for
 from flask_login import current_user, login_required
 
 from controllers.access_guard import get_member_or_404
@@ -12,25 +12,7 @@ from models import balances
 from models.settlement import SettlementError, decide_settlement, max_settlement, record_settlement
 from models.shared_expense_model import SharedExpense, SharedExpenseError
 from models.payment_reminder import REMINDER_COOLDOWN, ReminderError, send_reminder
-from repositories import ActivityRepository, ReminderRepository, SettlementRepository, SharedExpenseRepository, UserRepository
-
-
-# --------------------------------------------------------------------------- helpers
-def _read_participants():
-    """Participant ids sent by the form. Every id is checked against the users table."""
-    users, seen = [], set()
-    for raw in request.form.getlist("participant_ids"):
-        try:
-            uid = int(raw)
-        except ValueError:
-            continue
-        if uid in seen or uid == current_user.userId:
-            continue
-        user = UserRepository().get(uid)
-        if user is not None:
-            users.append(user)
-            seen.add(uid)
-    return users
+from repositories import ActivityRepository, ReminderRepository, SettlementRepository, SharedExpenseRepository
 
 
 def _read_custom_shares(user_ids):
@@ -66,19 +48,6 @@ def index():
             continue
         rows.append((b, status, balances.net_balances(b).get(current_user.userId), b.share_of(current_user.userId)))
     return render_template("shared/list.html", rows=rows, status_filter=status_filter)
-
-
-@shared_expenses_bp.route("/lookup", methods=["POST"])
-@login_required
-def lookup():
-    """FR-10: exact email match. Only the matched user's name is returned, never a list."""
-    email = (request.get_json(silent=True) or {}).get("email") or request.form.get("email", "")
-    user = UserRepository().find_by_email(email)
-    if user is None:
-        return jsonify(found=False, message="No FinPact account uses this email.")
-    if user.userId == current_user.userId:
-        return jsonify(found=False, message="You are added automatically as the creator.")
-    return jsonify(found=True, userId=user.userId, name=user.name)
 
 
 # --------------------------------------------------------------------------- detail / edit
@@ -118,39 +87,6 @@ def detail(shared_id):
                            activity=activity, action_form=ActionForm(),
                            owes=balances.who_owes_whom(nets), status=balances.status(bill),
                            pay_form=pay_form, can_edit=bill.can_edit(current_user.userId))
-
-
-# --------------------------------------------------------------------------- participants (FR-10)
-@shared_expenses_bp.route("/<int:shared_id>/participants", methods=["POST"])
-@login_required
-def add_participant(shared_id):
-    bill = get_member_or_404(SharedExpense, shared_id)
-    user = UserRepository().find_by_email(request.form.get("email", ""))
-    if user is None:
-        flash("No FinPact account uses this email.", "danger")
-    else:
-        try:
-            bill.add_participant(current_user.userId, user)
-            flash(f"{user.name} was added. Shares were recalculated equally.", "success")
-        except PermissionError:
-            abort(403)
-        except SharedExpenseError as e:
-            flash(str(e), "danger")
-    return redirect(url_for("shared_expenses.detail", shared_id=shared_id))
-
-
-@shared_expenses_bp.route("/<int:shared_id>/participants/<int:user_id>/remove", methods=["POST"])
-@login_required
-def remove_participant(shared_id, user_id):
-    bill = get_member_or_404(SharedExpense, shared_id)
-    try:
-        bill.remove_participant(current_user.userId, user_id)
-        flash("Participant removed. Shares were recalculated equally.", "success")
-    except PermissionError:
-        abort(403)
-    except SharedExpenseError as e:
-        flash(str(e), "danger")
-    return redirect(url_for("shared_expenses.detail", shared_id=shared_id))
 
 
 # --------------------------------------------------------------------------- payments (FR-12)

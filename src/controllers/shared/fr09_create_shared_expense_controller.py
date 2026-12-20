@@ -8,7 +8,8 @@ from flask import abort, flash, redirect, render_template, request, url_for
 from flask_login import current_user, login_required
 
 from controllers.access_guard import get_member_or_404
-from controllers.shared.routes import _read_custom_shares, _read_participants, _read_payer
+from controllers.shared.fr10_participants_controller import read_participants
+from controllers.shared.routes import _read_custom_shares, _read_payer
 from controllers.shared.shared_blueprint import shared_expenses_bp
 from forms.shared_expense_forms import SharedExpenseForm
 from models.shared_expense_model import SharedExpense, SharedExpenseError
@@ -19,7 +20,7 @@ from patterns.split_strategy import get_split_strategy
 @login_required
 def create():
     form = SharedExpenseForm()
-    others = _read_participants() if request.method == "POST" else []
+    others = read_participants() if request.method == "POST" else []
     if form.validate_on_submit():
         user_ids = [current_user.userId] + [u.userId for u in others]
         try:

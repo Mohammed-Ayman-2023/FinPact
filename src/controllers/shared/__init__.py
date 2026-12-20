@@ -1,5 +1,5 @@
 """Shared expenses domain: bills, payments, settlements, reminders and activity (FR-09..FR-13, FR-20, FR-24, FR-25)."""
-from controllers.shared import fr09_create_shared_expense_controller, routes  # noqa: F401  (register the routes)
+from controllers.shared import fr09_create_shared_expense_controller, fr10_participants_controller, routes  # noqa: F401  (register the routes)
 from controllers.shared.shared_blueprint import shared_expenses_bp
 
 BLUEPRINTS = (shared_expenses_bp,)
