@@ -49,6 +49,11 @@ class RecurringExpense(db.Model):
         ),
     )
 
+    @staticmethod
+    def _next_period(period):
+        year, month = map(int, period.split("-"))
+        return f"{year + 1:04d}-01" if month == 12 else f"{year:04d}-{month + 1:02d}"
+
     @classmethod
     def generate_due(cls, today=None):
         """Generate every due monthly occurrence that has not been generated."""
@@ -64,7 +69,9 @@ class RecurringExpense(db.Model):
         ).all()
 
         for item in recurring_items:
-            period = item.lastGeneratedPeriod or item.startPeriod
+            # Start after the last generated month (never generate the same month twice).
+            period = (cls._next_period(item.lastGeneratedPeriod) if item.lastGeneratedPeriod
+                      else item.startPeriod)
 
             while period <= current_period:
                 year, month = map(int, period.split("-"))
