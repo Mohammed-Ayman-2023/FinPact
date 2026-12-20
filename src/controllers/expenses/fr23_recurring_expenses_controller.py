@@ -1,5 +1,10 @@
 
-"""Recurring monthly expense routes (FR-23)."""
+"""FR-23 Recurring monthly expenses (CONTROLLER, bonus). Owner: Jumana Mostafa Kamel.
+
+Model: models/recurring_expense_model.py (RecurringExpense), repositories/recurring_repository.py
+View:  templates/recurring/fr23_recurring_expenses_view.html, templates/recurring/fr23_add_recurring_expense_view.html
+Form:  forms/recurring_expense_forms.py
+"""
 
 from datetime import date
 
