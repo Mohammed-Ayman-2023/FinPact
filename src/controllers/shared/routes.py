@@ -1,26 +1,18 @@
-"""Shared-expense routes (FR-09, FR-10, FR-11, FR-12). Owner: Haneen Abd El-Karim Mohamed."""
+"""Shared-expense routes (FR-10, FR-11, FR-12, FR-13, FR-20, FR-24, FR-25). Owner: Haneen Abd El-Karim Mohamed."""
 from datetime import datetime
 from decimal import Decimal, InvalidOperation
 
-from flask import Blueprint, abort, flash, jsonify, redirect, render_template, request, url_for
+from flask import abort, flash, jsonify, redirect, render_template, request, url_for
 from flask_login import current_user, login_required
-from flask_wtf import FlaskForm
 
 from controllers.access_guard import get_member_or_404
-from forms.shared_expense_forms import PaymentForm, SettlementForm, SharedExpenseForm
+from controllers.shared.shared_blueprint import ActionForm, shared_expenses_bp
+from forms.shared_expense_forms import PaymentForm, SettlementForm
 from models import balances
-from models.settlement import Settlement, SettlementError, decide_settlement, max_settlement, record_settlement
+from models.settlement import SettlementError, decide_settlement, max_settlement, record_settlement
 from models.shared_expense_model import SharedExpense, SharedExpenseError
-from patterns.split_strategy import get_split_strategy
 from models.payment_reminder import REMINDER_COOLDOWN, ReminderError, send_reminder
-from repositories import (ActivityRepository, ReminderRepository, SettlementRepository, SharedExpenseRepository,
-                          UserRepository)
-
-shared_expenses_bp = Blueprint("shared_expenses", __name__, url_prefix="/shared")
-
-
-class ActionForm(FlaskForm):
-    """Empty form: only carries the CSRF token for one-button POST actions (FR-24)."""
+from repositories import ActivityRepository, ReminderRepository, SettlementRepository, SharedExpenseRepository, UserRepository
 
 
 # --------------------------------------------------------------------------- helpers
@@ -76,30 +68,6 @@ def index():
     return render_template("shared/list.html", rows=rows, status_filter=status_filter)
 
 
-@shared_expenses_bp.route("/new", methods=["GET", "POST"])
-@login_required
-def create():
-    form = SharedExpenseForm()
-    others = _read_participants() if request.method == "POST" else []
-    if form.validate_on_submit():
-        user_ids = [current_user.userId] + [u.userId for u in others]
-        try:
-            bill = SharedExpense.create_with_participants(
-                creator_id=current_user.userId, title=form.title.data, total=form.totalAmount.data,
-                date=form.date.data, description=form.description.data,
-                participant_ids=[u.userId for u in others], split_mode=form.split_mode.data,
-                custom_shares=_read_custom_shares(user_ids), payer_id=_read_payer())
-        except SharedExpenseError as e:
-            flash(str(e), "danger")
-        else:
-            flash("Shared expense created", "success")
-            return redirect(url_for("shared_expenses.detail", shared_id=bill.sharedExpenseId))
-    return render_template("shared/fr09_shared_expense_form_view.html", form=form, title="New shared expense", others=others,
-                           custom=_read_custom_shares([current_user.userId] + [u.userId for u in others])
-                           if request.method == "POST" else {},
-                           paid_by=_read_payer(), editing=False)
-
-
 @shared_expenses_bp.route("/lookup", methods=["POST"])
 @login_required
 def lookup():
@@ -150,33 +118,6 @@ def detail(shared_id):
                            activity=activity, action_form=ActionForm(),
                            owes=balances.who_owes_whom(nets), status=balances.status(bill),
                            pay_form=pay_form, can_edit=bill.can_edit(current_user.userId))
-
-
-@shared_expenses_bp.route("/<int:shared_id>/edit", methods=["GET", "POST"])
-@login_required
-def edit(shared_id):
-    bill = get_member_or_404(SharedExpense, shared_id)
-    if not bill.can_edit(current_user.userId):
-        abort(403)  # FR-09: only the creator, until a settlement is confirmed
-    form = SharedExpenseForm(obj=bill)
-    current_shares = {p.userId: p.shareAmount for p in bill.participants}
-    if not form.is_submitted():
-        equal = get_split_strategy("equal").split(bill.totalAmount, bill.participant_ids, bill.creatorId)
-        form.split_mode.data = "equal" if current_shares == equal else "custom"
-    if form.validate_on_submit():
-        try:
-            bill.update_details(current_user.userId, form.title.data, form.totalAmount.data, form.date.data,
-                                form.description.data, form.split_mode.data,
-                                _read_custom_shares(bill.participant_ids))
-        except SharedExpenseError as e:
-            flash(str(e), "danger")
-        else:
-            flash("Shared expense updated", "success")
-            return redirect(url_for("shared_expenses.detail", shared_id=shared_id))
-    custom = _read_custom_shares(bill.participant_ids) if request.method == "POST" else current_shares
-    return render_template("shared/fr09_shared_expense_form_view.html", form=form, title="Edit shared expense", bill=bill,
-                           others=[p.user for p in bill.participants if p.userId != bill.creatorId],
-                           custom=custom, paid_by=None, editing=True)
 
 
 # --------------------------------------------------------------------------- participants (FR-10)
