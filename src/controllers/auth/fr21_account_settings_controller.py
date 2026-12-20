@@ -1,4 +1,7 @@
-"""Account settings: profile and change password (FR-21, bonus). Owner: Mohammed Ayman.
+"""FR-21 Account settings: profile and change password (CONTROLLER, bonus). Owner: Mohammed Ayman.
+
+Model: models/user_model.py (User), repositories/user_repository.py, patterns/password_hasher.py
+View:  templates/auth/fr21_account_settings_view.html
 
 Rules (SRS v2 FR-21):
 - the user can change the name (FR-01 rules); the email is the login id and is shown read-only;

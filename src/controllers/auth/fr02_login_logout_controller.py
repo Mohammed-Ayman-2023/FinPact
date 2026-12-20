@@ -8,7 +8,7 @@ from flask_login import current_user, login_required, login_user, logout_user
 
 from forms.auth_forms import LoginForm
 from controllers.auth.auth_blueprint import auth_bp
-from controllers.auth.account import STAMP_KEY
+from controllers.auth.fr21_account_settings_controller import STAMP_KEY
 from repositories import UserRepository
 
 users = UserRepository()
