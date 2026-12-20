@@ -65,7 +65,7 @@ def index():
                    for period, total in last_six_months(current_user.userId, current_period)]
 
     return render_template(
-        "dashboard/index.html",
+        "dashboard/dashboard_view.html",
         chart_categories=chart_categories,
         chart_trend=chart_trend,
         month_total=month_total,
