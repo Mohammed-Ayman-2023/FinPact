@@ -86,7 +86,7 @@ def edit_expense(expense_id):
         form.categoryId.data = expense.categoryId
 
     return render_template(
-        "expenses/edit.html",
+        "expenses/fr04_edit_expense_view.html",
         form=form,
         expense=expense
     )
