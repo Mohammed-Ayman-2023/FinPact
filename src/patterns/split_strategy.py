@@ -8,7 +8,7 @@ registry entry: no edits to SharedExpense or to the controller (open/closed prin
 """
 from abc import ABC, abstractmethod
 
-from models.split import equal_split, to_money, validate_custom_split
+from models.split_model import equal_split, to_money, validate_custom_split
 
 
 class SplitError(ValueError):

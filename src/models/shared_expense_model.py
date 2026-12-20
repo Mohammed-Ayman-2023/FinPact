@@ -10,7 +10,7 @@ from sqlalchemy.orm import selectinload
 from extensions import db
 from models.payment import PaymentRecord
 from models.settlement import Settlement
-from models.split import CENT, to_money
+from models.split_model import CENT, to_money
 from models.shared_activity import log as log_activity
 from patterns.split_strategy import SplitError, get_split_strategy
 
