@@ -5,7 +5,7 @@ from datetime import date
 from flask import Blueprint, render_template, request
 from flask_login import current_user, login_required
 
-from models import spending_trends
+from models import spending_trends_model as spending_trends
 
 trends_bp = Blueprint("trends", __name__, url_prefix="/trends")
 PERIOD = re.compile(r"^\d{4}-(0[1-9]|1[0-2])$")

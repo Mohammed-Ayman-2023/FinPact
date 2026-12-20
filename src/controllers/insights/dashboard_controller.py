@@ -15,7 +15,7 @@ from models import balances_model as balances
 from repositories import ExpenseRepository, NotificationRepository, SharedExpenseRepository
 from models.budget_monitor_model import BudgetMonitor
 from models.spending_analytics_model import by_category
-from models.spending_trends import last_six_months
+from models.spending_trends_model import last_six_months
 
 
 dashboard_bp = Blueprint("dashboard", __name__)
