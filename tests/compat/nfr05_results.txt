@@ -1,0 +1,43 @@
+viewport   page             status overflow px navbar result
+360x640    /dashboard          200           0 True   PASS
+360x640    /expenses/          200           0 True   PASS
+360x640    /expenses/add       200           0 True   PASS
+360x640    /shared/            200           0 True   PASS
+360x640    /shared/1           200           0 True   PASS
+360x640    /shared/new         200           0 True   PASS
+360x640    /budgets/           200           0 True   PASS
+360x640    /notifications/     200           0 True   PASS
+360x640    /analytics/         200           0 True   PASS
+360x640    /trends/            200           0 True   PASS
+768x1024   /dashboard          200           0 True   PASS
+768x1024   /expenses/          200           0 True   PASS
+768x1024   /expenses/add       200           0 True   PASS
+768x1024   /shared/            200           0 True   PASS
+768x1024   /shared/1           200           0 True   PASS
+768x1024   /shared/new         200           0 True   PASS
+768x1024   /budgets/           200           0 True   PASS
+768x1024   /notifications/     200           0 True   PASS
+768x1024   /analytics/         200           0 True   PASS
+768x1024   /trends/            200           0 True   PASS
+1366x768   /dashboard          200           0 True   PASS
+1366x768   /expenses/          200           0 True   PASS
+1366x768   /expenses/add       200           0 True   PASS
+1366x768   /shared/            200           0 True   PASS
+1366x768   /shared/1           200           0 True   PASS
+1366x768   /shared/new         200           0 True   PASS
+1366x768   /budgets/           200           0 True   PASS
+1366x768   /notifications/     200           0 True   PASS
+1366x768   /analytics/         200           0 True   PASS
+1366x768   /trends/            200           0 True   PASS
+1920x1080  /dashboard          200           0 True   PASS
+1920x1080  /expenses/          200           0 True   PASS
+1920x1080  /expenses/add       200           0 True   PASS
+1920x1080  /shared/            200           0 True   PASS
+1920x1080  /shared/1           200           0 True   PASS
+1920x1080  /shared/new         200           0 True   PASS
+1920x1080  /budgets/           200           0 True   PASS
+1920x1080  /notifications/     200           0 True   PASS
+1920x1080  /analytics/         200           0 True   PASS
+1920x1080  /trends/            200           0 True   PASS
+
+40/40 checks passed

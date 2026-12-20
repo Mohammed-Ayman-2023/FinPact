@@ -1,8 +1,12 @@
 """Settlement (FR-20, Phase 5). Owner: Haneen Abd El-Karim Mohamed.
 
-Only read in Phase 4: confirmed settlements are part of the FR-12 balance formula and
-lock editing of a shared expense (FR-09). Recording and confirming them is Phase 5.
+A debtor records a repayment (Pending); the receiver confirms or rejects it.
+Only confirmed settlements change balances (FR-12 formula) and they lock editing (FR-09).
+FinPact only records settlements: no money is moved.
 """
+from datetime import datetime
+from decimal import Decimal
+
 from extensions import db
 
 
@@ -17,3 +21,68 @@ class Settlement(db.Model):
     sharedExpenseId = db.Column(db.Integer, db.ForeignKey("shared_expenses.sharedExpenseId"), nullable=False)
     payerId = db.Column(db.Integer, db.ForeignKey("users.userId"), nullable=False)
     receiverId = db.Column(db.Integer, db.ForeignKey("users.userId"), nullable=False)
+
+    payer = db.relationship("User", foreign_keys=[payerId])
+    receiver = db.relationship("User", foreign_keys=[receiverId])
+
+
+# ----------------------------------------------------------------- FR-20 rules
+class SettlementError(ValueError):
+    """A settlement rule was broken; the message is shown to the user."""
+
+
+def _pending_total(expense, user_id, field):
+    return sum((s.amount for s in expense.settlements
+                if s.status == "Pending" and getattr(s, field) == user_id), Decimal("0.00"))
+
+
+def max_settlement(expense, payer_id, receiver_id):
+    """Largest amount payer can still settle with receiver: min(debt, credit), minus pending settlements."""
+    from models.balances import net_balances
+
+    nets = net_balances(expense)
+    debt = -nets.get(payer_id, Decimal("0")) - _pending_total(expense, payer_id, "payerId")
+    credit = nets.get(receiver_id, Decimal("0")) - _pending_total(expense, receiver_id, "receiverId")
+    return max(min(debt, credit), Decimal("0.00"))
+
+
+def record_settlement(expense, payer_id, receiver_id, amount):
+    """FR-20: a debtor records a repayment to a creditor of the same expense. Saved as Pending."""
+    from models.balances import net_balances
+
+    amount = Decimal(str(amount)).quantize(Decimal("0.01"))
+    nets = net_balances(expense)
+    if payer_id == receiver_id:
+        raise SettlementError("You cannot settle with yourself.")
+    if nets.get(payer_id, Decimal("0")) >= 0:
+        raise SettlementError("Only a participant who owes money can record a settlement.")
+    if nets.get(receiver_id, Decimal("0")) <= 0:
+        raise SettlementError("The receiver must be a participant who is owed money.")
+    if amount <= 0:
+        raise SettlementError("Amount must be greater than 0.")
+    limit = max_settlement(expense, payer_id, receiver_id)
+    if amount > limit:
+        raise SettlementError(f"You can settle at most {limit:,.2f} EGP with this person.")
+    try:
+        settlement = Settlement(amount=amount, status="Pending", sharedExpenseId=expense.sharedExpenseId,
+                                payerId=payer_id, receiverId=receiver_id, settlementDate=datetime.now())
+        db.session.add(settlement)
+        db.session.commit()
+        return settlement
+    except Exception:
+        db.session.rollback()
+        raise
+
+
+def decide_settlement(settlement, user_id, accept):
+    """FR-20: only the receiver confirms or rejects, and only while Pending."""
+    if settlement.receiverId != user_id:
+        raise PermissionError("Only the receiver can confirm or reject this settlement.")
+    if settlement.status != "Pending":
+        raise SettlementError("This settlement has already been decided.")
+    try:
+        settlement.status = "Confirmed" if accept else "Rejected"
+        db.session.commit()
+    except Exception:
+        db.session.rollback()
+        raise

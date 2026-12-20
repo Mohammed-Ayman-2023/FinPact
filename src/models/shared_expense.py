@@ -5,6 +5,8 @@ it is committed at the end, or rolled back completely.
 """
 from decimal import Decimal
 
+from sqlalchemy.orm import selectinload
+
 from extensions import db
 from models.payment import PaymentRecord
 from models.settlement import Settlement
@@ -67,6 +69,10 @@ class SharedExpense(db.Model):
             db.select(cls)
             .join(SharedExpenseParticipant)
             .where(SharedExpenseParticipant.userId == user_id)
+            # Load participants, payments and settlements in a few queries instead of
+            # several per bill, so the Dashboard stays fast with many bills (NFR-01).
+            .options(selectinload(cls.participants).selectinload(SharedExpenseParticipant.user),
+                     selectinload(cls.payments), selectinload(cls.settlements))
             .order_by(cls.date.desc(), cls.sharedExpenseId.desc())
         ).all()
 

@@ -6,8 +6,9 @@ from flask_login import current_user, login_required
 
 from controllers.access_guard import get_member_or_404
 from extensions import db
-from forms.shared_expense_forms import PaymentForm, SharedExpenseForm
+from forms.shared_expense_forms import PaymentForm, SettlementForm, SharedExpenseForm
 from models import balances
+from models.settlement import Settlement, SettlementError, decide_settlement, max_settlement, record_settlement
 from models.shared_expense import SharedExpense, SharedExpenseError
 from models.user import User
 
@@ -54,9 +55,17 @@ def _read_payer():
 @shared_expenses_bp.route("/")
 @login_required
 def index():
-    bills = SharedExpense.for_user(current_user.userId)
-    rows = [(b, balances.status(b), balances.net_balances(b).get(current_user.userId)) for b in bills]
-    return render_template("shared/list.html", rows=rows)
+    """FR-13: my shared expenses, newest first, with an optional Open / Settled filter."""
+    status_filter = request.args.get("status")
+    if status_filter not in ("Open", "Settled"):
+        status_filter = None
+    rows = []
+    for b in SharedExpense.for_user(current_user.userId):
+        status = balances.status(b)
+        if status_filter and status != status_filter:
+            continue
+        rows.append((b, status, balances.net_balances(b).get(current_user.userId), b.share_of(current_user.userId)))
+    return render_template("shared/list.html", rows=rows, status_filter=status_filter)
 
 
 @shared_expenses_bp.route("/new", methods=["GET", "POST"])
@@ -107,7 +116,16 @@ def detail(shared_id):
     pay_form.payer.choices = [(p.userId, p.user.name) for p in bill.participants]
     pay_form.payer.data = current_user.userId
     pay_form.amount.data = bill.remaining_to_pay if bill.remaining_to_pay > 0 else None
+    settle_form = None
+    my_net = nets.get(current_user.userId)
+    creditors = [(uid, names[uid]) for uid, n in nets.items() if n > 0 and uid != current_user.userId]
+    if my_net is not None and my_net < 0 and creditors:
+        settle_form = SettlementForm()
+        settle_form.receiver.choices = creditors
+        settle_form.amount.data = max_settlement(bill, current_user.userId, creditors[0][0]) or None
+    settlements = sorted(bill.settlements, key=lambda s: s.settlementId, reverse=True)
     return render_template("shared/detail.html", bill=bill, nets=nets, names=names,
+                           settle_form=settle_form, settlements=settlements,
                            owes=balances.who_owes_whom(nets), status=balances.status(bill),
                            pay_form=pay_form, can_edit=bill.can_edit(current_user.userId))
 
@@ -191,4 +209,41 @@ def add_payment(shared_id):
         for field_errors in form.errors.values():
             for message in field_errors:
                 flash(message, "danger")
+    return redirect(url_for("shared_expenses.detail", shared_id=shared_id))
+
+
+# --------------------------------------------------------------------------- settlements (FR-20)
+@shared_expenses_bp.route("/<int:shared_id>/settlements", methods=["POST"])
+@login_required
+def add_settlement(shared_id):
+    bill = get_member_or_404(SharedExpense, shared_id)
+    form = SettlementForm()
+    form.receiver.choices = [(p.userId, p.user.name) for p in bill.participants]
+    if form.validate_on_submit():
+        try:
+            record_settlement(bill, current_user.userId, form.receiver.data, form.amount.data)
+            flash("Settlement recorded. It is pending until the receiver confirms it.", "success")
+        except SettlementError as e:
+            flash(str(e), "danger")
+    else:
+        for errors in form.errors.values():
+            for message in errors:
+                flash(message, "danger")
+    return redirect(url_for("shared_expenses.detail", shared_id=shared_id))
+
+
+@shared_expenses_bp.route("/<int:shared_id>/settlements/<int:settlement_id>/<action>", methods=["POST"])
+@login_required
+def decide(shared_id, settlement_id, action):
+    bill = get_member_or_404(SharedExpense, shared_id)
+    settlement = db.session.get(Settlement, settlement_id)
+    if settlement is None or settlement.sharedExpenseId != bill.sharedExpenseId or action not in ("confirm", "reject"):
+        abort(404)
+    try:
+        decide_settlement(settlement, current_user.userId, accept=(action == "confirm"))
+        flash("Settlement confirmed" if action == "confirm" else "Settlement rejected", "success")
+    except PermissionError:
+        abort(403)
+    except SettlementError as e:
+        flash(str(e), "danger")
     return redirect(url_for("shared_expenses.detail", shared_id=shared_id))
