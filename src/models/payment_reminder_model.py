@@ -61,7 +61,7 @@ def last_reminder(expense_id, to_user_id):
 def send_reminder(expense, from_user_id, to_user_id, now=None):
     """FR-24: create the reminder (and its FR-25 activity entry) in one transaction."""
     from models.balances_model import net_balances
-    from models.shared_activity import log as log_activity
+    from models.shared_activity_model import log as log_activity
 
     now = now or datetime.now()
     if not expense.is_member(from_user_id) or to_user_id not in expense.participant_ids:
