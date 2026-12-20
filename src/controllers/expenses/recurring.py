@@ -18,7 +18,7 @@ from sqlalchemy.exc import SQLAlchemyError
 
 from repositories import RecurringRepository
 from forms.recurring_expense_forms import RecurringExpenseForm
-from models.recurring_expense import RecurringExpense
+from models.recurring_expense_model import RecurringExpense
 
 
 recurring_repo = RecurringRepository()

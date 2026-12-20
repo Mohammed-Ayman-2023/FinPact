@@ -4,7 +4,7 @@ from decimal import Decimal
 
 from extensions import db
 from models.personal_expense_model import PersonalExpense
-from models.recurring_expense import RecurringExpense
+from models.recurring_expense_model import RecurringExpense
 
 
 def make(user, day=5, start="2026-10", amount="1500.00", active=True):
