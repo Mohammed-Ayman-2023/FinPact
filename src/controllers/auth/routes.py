@@ -3,6 +3,7 @@ from flask import Blueprint, current_app, flash, redirect, render_template, sess
 from flask_login import current_user, login_required, login_user, logout_user
 
 from forms.auth_forms import LoginForm, RegisterForm
+from controllers.auth.account import STAMP_KEY
 from repositories import UserRepository
 
 auth_bp = Blueprint("auth", __name__, url_prefix="/auth")
@@ -40,6 +41,7 @@ def login():
         current_app.session_interface.regenerate(session)  # old id deleted on the server, new id issued
         session.clear()
         login_user(user)
+        session[STAMP_KEY] = user.session_stamp  # FR-21: ties this session to the current password
         session.permanent = True  # expires after PERMANENT_SESSION_LIFETIME of inactivity (30 min)
         return redirect(url_for("dashboard.index"))
     return render_template("auth/login.html", form=form)
