@@ -3,9 +3,10 @@ from flask import Blueprint, current_app, flash, redirect, render_template, sess
 from flask_login import current_user, login_required, login_user, logout_user
 
 from forms.auth_forms import LoginForm, RegisterForm
-from models.user import User
+from repositories import UserRepository
 
 auth_bp = Blueprint("auth", __name__, url_prefix="/auth")
+users = UserRepository()
 
 
 @auth_bp.route("/register", methods=["GET", "POST"])
@@ -14,10 +15,10 @@ def register():
         return redirect(url_for("dashboard.index"))
     form = RegisterForm()
     if form.validate_on_submit():
-        if User.find_by_email(form.email.data):
+        if users.find_by_email(form.email.data):
             form.email.errors.append("This email is already registered")
         else:
-            User.register(form.name.data, form.email.data, form.password.data)
+            users.create(form.name.data, form.email.data, form.password.data)
             flash("Account created. Please log in.", "success")
             return redirect(url_for("auth.login"))
     return render_template("auth/register.html", form=form)
@@ -29,7 +30,7 @@ def login():
         return redirect(url_for("dashboard.index"))
     form = LoginForm()
     if form.validate_on_submit():
-        user = User.find_by_email(form.email.data)
+        user = users.find_by_email(form.email.data)
         if user is None or not user.check_password(form.password.data):
             # Same message for a wrong email or a wrong password (NFR-02).
             flash("Invalid email or password", "danger")
