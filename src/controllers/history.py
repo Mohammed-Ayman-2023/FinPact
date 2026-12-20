@@ -1,7 +1,4 @@
 """Expense history with search and filters (FR-06, FR-08). Owner: Mohammed Ayman."""
-import calendar
-from datetime import date
-
 from flask import Blueprint, current_app, render_template, request
 from flask_login import current_user, login_required
 
@@ -36,15 +33,3 @@ def index():
     args = {k: v for k, v in request.args.to_dict(flat=False).items() if k != "page"}
     return render_template("expenses/history.html", form=form, pagination=pagination, filtering=filtering,
                            count=count, total=total, link_args=args)
-
-
-@history_bp.app_template_global()
-def expense_summary():
-    """Dashboard card data: this month's total and the 5 newest expenses."""
-    today = date.today()
-    first = today.replace(day=1)
-    last = today.replace(day=calendar.monthrange(today.year, today.month)[1])
-    return {
-        "month_total": expense_query.month_total(current_user.userId, first, last),
-        "recent": db.session.scalars(expense_query.history_for(current_user.userId).limit(5)).all(),
-    }
