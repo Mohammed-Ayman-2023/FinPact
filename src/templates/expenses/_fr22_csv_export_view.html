@@ -1,0 +1,3 @@
+{# FR-22 Export personal expenses to CSV (VIEW). Owner: Jumana Mostafa Kamel.
+   Button in the FR-06 history page; it keeps the current FR-08 filters (link_args). #}
+<a class="btn btn-outline-secondary" id="export-csv" href="{{ url_for('expense_export.export_personal_expenses', **link_args) }}"><i class="bi bi-download"></i> Export CSV</a>
