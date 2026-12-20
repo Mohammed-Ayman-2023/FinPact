@@ -26,5 +26,5 @@ def index():
         except ValueError as e:
             error = str(e)
     six = spending_trends.last_six_months(current_user.userId, current)
-    return render_template("trends/index.html", month_a=month_a, month_b=month_b, rows=rows, total=total,
+    return render_template("trends/fr19_spending_trends_view.html", month_a=month_a, month_b=month_b, rows=rows, total=total,
                            error=error, six_labels=[p for p, _ in six], six_values=[float(v) for _, v in six])
