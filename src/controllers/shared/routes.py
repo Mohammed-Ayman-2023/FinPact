@@ -1,8 +1,10 @@
 """Shared-expense routes (FR-09, FR-10, FR-11, FR-12). Owner: Haneen Abd El-Karim Mohamed."""
+from datetime import datetime
 from decimal import Decimal, InvalidOperation
 
 from flask import Blueprint, abort, flash, jsonify, redirect, render_template, request, url_for
 from flask_login import current_user, login_required
+from flask_wtf import FlaskForm
 
 from controllers.access_guard import get_member_or_404
 from forms.shared_expense_forms import PaymentForm, SettlementForm, SharedExpenseForm
@@ -10,9 +12,15 @@ from models import balances
 from models.settlement import Settlement, SettlementError, decide_settlement, max_settlement, record_settlement
 from models.shared_expense import SharedExpense, SharedExpenseError
 from patterns.split_strategy import get_split_strategy
-from repositories import SettlementRepository, SharedExpenseRepository, UserRepository
+from models.payment_reminder import REMINDER_COOLDOWN, ReminderError, send_reminder
+from repositories import (ActivityRepository, ReminderRepository, SettlementRepository, SharedExpenseRepository,
+                          UserRepository)
 
 shared_expenses_bp = Blueprint("shared_expenses", __name__, url_prefix="/shared")
+
+
+class ActionForm(FlaskForm):
+    """Empty form: only carries the CSRF token for one-button POST actions (FR-24)."""
 
 
 # --------------------------------------------------------------------------- helpers
@@ -124,8 +132,22 @@ def detail(shared_id):
         settle_form.receiver.choices = creditors
         settle_form.amount.data = max_settlement(bill, current_user.userId, creditors[0][0]) or None
     settlements = sorted(bill.settlements, key=lambda s: s.settlementId, reverse=True)
+    # FR-24: a creditor sees the debtors and whether each can be reminded now (24-hour rule).
+    debtors = []
+    if my_net is not None and my_net > 0:
+        last_sent = {}
+        for r in ReminderRepository().sent_for_bill(bill.sharedExpenseId):
+            last_sent.setdefault(r.toUserId, r.createdAt)
+        now = datetime.now()
+        for uid, n in nets.items():
+            if n < 0:
+                sent = last_sent.get(uid)
+                debtors.append({"userId": uid, "name": names[uid], "owes": -n, "last_sent": sent,
+                                "can_remind": sent is None or now - sent >= REMINDER_COOLDOWN})
+    activity = ActivityRepository().for_bill(bill.sharedExpenseId)  # FR-25, newest first
     return render_template("shared/detail.html", bill=bill, nets=nets, names=names,
-                           settle_form=settle_form, settlements=settlements,
+                           settle_form=settle_form, settlements=settlements, debtors=debtors,
+                           activity=activity, action_form=ActionForm(),
                            owes=balances.who_owes_whom(nets), status=balances.status(bill),
                            pay_form=pay_form, can_edit=bill.can_edit(current_user.userId))
 
@@ -246,3 +268,22 @@ def decide(shared_id, settlement_id, action):
     except SettlementError as e:
         flash(str(e), "danger")
     return redirect(url_for("shared_expenses.detail", shared_id=shared_id))
+
+
+# --------------------------------------------------------------------------- FR-24 reminders (bonus)
+@shared_expenses_bp.route("/<int:shared_id>/remind/<int:user_id>", methods=["POST"])
+@login_required
+def remind(shared_id, user_id):
+    """A creditor sends a debtor of the same expense an in-app reminder (max one per 24 hours)."""
+    bill = get_member_or_404(SharedExpense, shared_id)
+    if not ActionForm().validate_on_submit():
+        abort(400)
+    try:
+        reminder = send_reminder(bill, current_user.userId, user_id)
+    except PermissionError:
+        abort(403)
+    except ReminderError as e:
+        flash(str(e), "warning")
+    else:
+        flash(f"Reminder sent to {reminder.receiver.name} for {reminder.amount:,.2f} EGP.", "success")
+    return redirect(url_for("shared_expenses.detail", shared_id=shared_id) + "#reminders")
