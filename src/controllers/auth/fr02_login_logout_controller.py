@@ -1,4 +1,8 @@
-"""AuthController: login, logout (FR-02). Owner: Mohammed Ayman."""
+"""FR-02 Log in / log out (CONTROLLER). Owner: Mohammed Ayman.
+
+Model: models/user_model.py (User), repositories/user_repository.py
+View:  templates/auth/fr02_login_view.html (log out is a POST button in the navbar)
+"""
 from flask import current_app, flash, redirect, render_template, session, url_for
 from flask_login import current_user, login_required, login_user, logout_user
 
