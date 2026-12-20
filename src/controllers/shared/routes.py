@@ -5,7 +5,7 @@ from flask_login import current_user, login_required
 from controllers.access_guard import get_member_or_404
 from controllers.shared.shared_blueprint import ActionForm, shared_expenses_bp
 from models.shared_expense_model import SharedExpense
-from models.payment_reminder import ReminderError, send_reminder
+from models.payment_reminder_model import ReminderError, send_reminder
 
 
 # --------------------------------------------------------------------------- FR-24 reminders (bonus)

@@ -1,6 +1,6 @@
 """Settlement reminders (FR-24, bonus). Owner: Haneen Abd El-Karim Mohamed."""
 from extensions import db
-from models.payment_reminder import PaymentReminder
+from models.payment_reminder_model import PaymentReminder
 from repositories.base import SqlAlchemyRepository
 
 

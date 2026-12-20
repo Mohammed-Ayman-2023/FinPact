@@ -14,7 +14,7 @@ from controllers.shared.fr12_payments_controller import payment_form_for
 from controllers.shared.fr20_settlements_controller import settlement_form_for, settlements_newest_first
 from controllers.shared.shared_blueprint import ActionForm, shared_expenses_bp
 from models import balances_model as balances
-from models.payment_reminder import REMINDER_COOLDOWN
+from models.payment_reminder_model import REMINDER_COOLDOWN
 from models.shared_expense_model import SharedExpense
 from repositories import ActivityRepository, ReminderRepository, SharedExpenseRepository
 

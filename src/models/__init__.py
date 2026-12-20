@@ -11,4 +11,4 @@ from models.category_budget_limit_model import CategoryBudgetLimit  # noqa: F401
 from models.budget_notification_model import BudgetNotification  # noqa: F401
 from models.recurring_expense_model import RecurringExpense  # noqa: F401
 from models.shared_activity import SharedActivity  # noqa: F401
-from models.payment_reminder import PaymentReminder  # noqa: F401
+from models.payment_reminder_model import PaymentReminder  # noqa: F401
