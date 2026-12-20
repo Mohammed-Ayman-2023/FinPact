@@ -16,7 +16,7 @@ from flask import (
 from flask_login import login_required, current_user
 from sqlalchemy.exc import SQLAlchemyError
 
-from extensions import db
+from repositories import BudgetRepository, LimitRepository
 
 from models.budget import Budget
 from models.budget_monitor import BudgetMonitor
@@ -25,6 +25,9 @@ from models.budget_warnings import check_thresholds
 
 from forms.budget_forms import BudgetForm, LimitForm
 
+
+budget_repo = BudgetRepository()
+limit_repo = LimitRepository()
 
 budgets_bp = Blueprint(
     "budgets",
@@ -41,7 +44,7 @@ def get_current_period():
 def get_owned_budget(period):
     """Return a budget only if it belongs to the current user."""
 
-    budget = Budget.for_user_period(
+    budget = budget_repo.for_user_period(
         current_user.userId,
         period
     )
@@ -107,7 +110,7 @@ def set_budget():
         total_amount = form.totalAmount.data
 
         try:
-            budget = Budget.for_user_period(
+            budget = budget_repo.for_user_period(
                 current_user.userId,
                 period
             )
@@ -131,7 +134,7 @@ def set_budget():
                     totalAmount=total_amount
                 )
 
-                db.session.add(budget)
+                budget_repo.add(budget)
 
             else:
                 budget.totalAmount = total_amount
@@ -140,7 +143,7 @@ def set_budget():
             limits_total = budget.limits_total()
 
             if total_amount < limits_total:
-                db.session.rollback()
+                budget_repo.rollback()
 
                 flash(
                     f"Monthly budget cannot be lower than the "
@@ -154,14 +157,14 @@ def set_budget():
                 )
 
             # Generate warnings within the same transaction.
-            db.session.flush()
+            budget_repo.flush()
 
             notifications = check_thresholds(
                 current_user.userId,
                 period
             )
 
-            db.session.commit()
+            budget_repo.commit()
 
             flash("Budget saved successfully!", "success")
 
@@ -176,7 +179,7 @@ def set_budget():
             )
 
         except (SQLAlchemyError, ValueError):
-            db.session.rollback()
+            budget_repo.rollback()
 
             flash(
                 "An error occurred while saving the budget.",
@@ -210,12 +213,7 @@ def manage_limits(period):
             category_id = form.categoryId.data
             amount = form.limitAmount.data
 
-            category_limit = db.session.scalar(
-                db.select(CategoryBudgetLimit).where(
-                    CategoryBudgetLimit.budgetId == budget.budgetId,
-                    CategoryBudgetLimit.categoryId == category_id
-                )
-            )
+            category_limit = limit_repo.for_budget_category(budget.budgetId, category_id)
 
             # Calculate the remaining amount, excluding
             # the old value when replacing an existing limit.
@@ -251,19 +249,19 @@ def manage_limits(period):
                     limitAmount=amount
                 )
 
-                db.session.add(category_limit)
+                budget_repo.add(category_limit)
 
             else:
                 category_limit.limitAmount = amount
 
-            db.session.flush()
+            budget_repo.flush()
 
             notifications = check_thresholds(
                 current_user.userId,
                 period
             )
 
-            db.session.commit()
+            budget_repo.commit()
 
             flash(
                 "Category limit saved successfully!",
@@ -281,7 +279,7 @@ def manage_limits(period):
             )
 
         except (SQLAlchemyError, ValueError):
-            db.session.rollback()
+            budget_repo.rollback()
 
             flash(
                 "An error occurred while saving the category limit.",
@@ -308,24 +306,24 @@ def delete_limit(period, limit_id):
     if period < get_current_period():
         abort(403)
 
-    category_limit = db.get_or_404(
-        CategoryBudgetLimit,
-        limit_id
-    )
+    category_limit = limit_repo.get(limit_id)
+
+    if category_limit is None:
+        abort(404)
 
     if category_limit.budgetId != budget.budgetId:
         abort(403)
 
     try:
-        db.session.delete(category_limit)
-        db.session.flush()
+        budget_repo.delete(category_limit)
+        budget_repo.flush()
 
         notifications = check_thresholds(
             current_user.userId,
             period
         )
 
-        db.session.commit()
+        budget_repo.commit()
 
         flash(
             "Category limit removed successfully!",
@@ -336,7 +334,7 @@ def delete_limit(period, limit_id):
             flash(notification.message, "warning")
 
     except SQLAlchemyError:
-        db.session.rollback()
+        budget_repo.rollback()
 
         flash(
             "An error occurred while removing the category limit.",

@@ -2,7 +2,7 @@
 {% extends "base.html" %}
 {% block title %}My expenses{% endblock %}
 {% block content %}
-<div class="d-flex justify-content-between align-items-center mb-3">
+<div class="d-flex flex-wrap gap-2 justify-content-between align-items-center mb-3">
   <h1 class="h3 mb-0">My expenses</h1>
   <a class="btn btn-primary" href="{{ url_for('expenses.add_expense') }}"><i class="bi bi-plus-lg"></i> Add expense</a>
 </div>

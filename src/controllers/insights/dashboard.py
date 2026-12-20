@@ -7,11 +7,9 @@ from datetime import date
 from flask import Blueprint, redirect, render_template, url_for
 from flask_login import current_user, login_required
 
-from extensions import db
-from models import balances, expense_query
-from models.shared_expense import SharedExpense
+from models import balances
+from repositories import ExpenseRepository, NotificationRepository, SharedExpenseRepository
 from models.budget_monitor import BudgetMonitor
-from models.budget_notification import BudgetNotification
 from models.spending_analytics import by_category
 from models.spending_trends import last_six_months
 
@@ -33,13 +31,9 @@ def index():
         day=calendar.monthrange(today.year, today.month)[1]
     )
 
-    month_total = expense_query.month_total(
-        current_user.userId, first, last
-    )
-
-    recent = db.session.scalars(
-        expense_query.history_for(current_user.userId).limit(5)
-    ).all()
+    expenses = ExpenseRepository()
+    month_total = expenses.count_and_total(current_user.userId, date_from=first, date_to=last)[1]
+    recent = expenses.recent(current_user.userId, limit=5)
 
     you_owe, you_are_owed = balances.user_totals(
         current_user.userId
@@ -47,7 +41,7 @@ def index():
 
     open_bills = [
         bill
-        for bill in SharedExpense.for_user(current_user.userId)
+        for bill in SharedExpenseRepository().for_user(current_user.userId)
         if balances.status(bill) == "Open"
     ]
 
@@ -60,7 +54,7 @@ def index():
     )
 
     # FR-17: Unread budget notifications.
-    unread_notifications = BudgetNotification.unread_count(
+    unread_notifications = NotificationRepository().unread_count(
         current_user.userId
     )
 

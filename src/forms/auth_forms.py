@@ -28,3 +28,4 @@ class LoginForm(FlaskForm):
     email = EmailField("Email", validators=[DataRequired("Email is required.")])
     password = PasswordField("Password", validators=[DataRequired("Password is required.")])
     submit = SubmitField("Log in")
+

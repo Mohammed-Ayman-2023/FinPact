@@ -5,12 +5,11 @@ from flask import Blueprint, abort, flash, jsonify, redirect, render_template, r
 from flask_login import current_user, login_required
 
 from controllers.access_guard import get_member_or_404
-from extensions import db
 from forms.shared_expense_forms import PaymentForm, SettlementForm, SharedExpenseForm
 from models import balances
 from models.settlement import Settlement, SettlementError, decide_settlement, max_settlement, record_settlement
 from models.shared_expense import SharedExpense, SharedExpenseError
-from models.user import User
+from repositories import SettlementRepository, SharedExpenseRepository, UserRepository
 
 shared_expenses_bp = Blueprint("shared_expenses", __name__, url_prefix="/shared")
 
@@ -26,7 +25,7 @@ def _read_participants():
             continue
         if uid in seen or uid == current_user.userId:
             continue
-        user = db.session.get(User, uid)
+        user = UserRepository().get(uid)
         if user is not None:
             users.append(user)
             seen.add(uid)
@@ -60,7 +59,7 @@ def index():
     if status_filter not in ("Open", "Settled"):
         status_filter = None
     rows = []
-    for b in SharedExpense.for_user(current_user.userId):
+    for b in SharedExpenseRepository().for_user(current_user.userId):
         status = balances.status(b)
         if status_filter and status != status_filter:
             continue
@@ -97,7 +96,7 @@ def create():
 def lookup():
     """FR-10: exact email match. Only the matched user's name is returned, never a list."""
     email = (request.get_json(silent=True) or {}).get("email") or request.form.get("email", "")
-    user = User.find_by_email(email)
+    user = UserRepository().find_by_email(email)
     if user is None:
         return jsonify(found=False, message="No FinPact account uses this email.")
     if user.userId == current_user.userId:
@@ -163,7 +162,7 @@ def edit(shared_id):
 @login_required
 def add_participant(shared_id):
     bill = get_member_or_404(SharedExpense, shared_id)
-    user = User.find_by_email(request.form.get("email", ""))
+    user = UserRepository().find_by_email(request.form.get("email", ""))
     if user is None:
         flash("No FinPact account uses this email.", "danger")
     else:
@@ -236,7 +235,7 @@ def add_settlement(shared_id):
 @login_required
 def decide(shared_id, settlement_id, action):
     bill = get_member_or_404(SharedExpense, shared_id)
-    settlement = db.session.get(Settlement, settlement_id)
+    settlement = SettlementRepository().get(settlement_id)
     if settlement is None or settlement.sharedExpenseId != bill.sharedExpenseId or action not in ("confirm", "reject"):
         abort(404)
     try:
