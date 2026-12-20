@@ -37,7 +37,7 @@ src/
   templates/              VIEW        Jinja2 pages: auth/, dashboard/, expenses/, shared/, errors/
   static/                 CSS, JS, Bootstrap (bundled, works offline)
   database/               schema.sql, seed.sql, runner.py (`flask --app app init-db`)
-tests/                    pytest suite
+tests/                    pytest suite (106 tests)
 deployment/               run guide and database setup scripts
 requirements.txt  .env.example  pytest.ini
 ```
@@ -69,22 +69,6 @@ Open **https://127.0.0.1:5000** and accept the browser warning (the certificate 
 Demo accounts (password `FinPactDemo1`): `mohammed@finpact.com`, `jumana@finpact.com`, `haneen@finpact.com`.
 
 Full guide, MySQL user setup and common errors: [`deployment/README.md`](deployment/README.md).
-
-## Working on a feature before the other parts are merged
-
-Each feature is its own Blueprint module. `src/app.py` registers a feature as soon as its files exist,
-and navbar links and Dashboard cards appear by themselves, so nobody has to edit shared files.
-
-Without the MySQL schema files you can still run the app on SQLite:
-
-```bash
-# in .env
-SQLALCHEMY_DATABASE_URI=sqlite:///finpact_dev.db
-SESSION_COOKIE_SECURE=false
-# then, inside src/
-flask --app app create-tables
-flask --app app run
-```
 
 ## Tests
 

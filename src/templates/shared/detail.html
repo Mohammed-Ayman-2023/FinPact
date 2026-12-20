@@ -1,0 +1,126 @@
+{# FR-09 / FR-10 / FR-12 / FR-13 / FR-20 shared expense page (VIEW). Owner: Haneen Abd El-Karim Mohamed #}
+{% extends "base.html" %}{% block title %}{{ bill.title }}{% endblock %}
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-start mb-3 gap-2">
+  <div>
+    <h1 class="h3 mb-1">{{ bill.title }} <span class="badge fs-6 align-middle {{ 'text-bg-success' if status == 'Settled' else 'text-bg-warning' }}" id="status">{{ status }}</span></h1>
+    <div class="text-muted">{{ bill.totalAmount|money }} · {{ bill.date.strftime('%d %b %Y') }} · created by {{ bill.creator.name }}</div>
+    {% if bill.description %}<div class="mt-1">{{ bill.description }}</div>{% endif %}
+  </div>
+  {% if can_edit %}<a class="btn btn-outline-primary" href="{{ url_for('shared_expenses.edit', shared_id=bill.sharedExpenseId) }}"><i class="bi bi-pencil"></i> Edit</a>{% endif %}
+</div>
+
+<div class="row g-3">
+  <div class="col-lg-7">
+    <div class="card shadow-sm mb-3"><div class="card-body">
+      <h2 class="h6">Shares and balances</h2>
+      <table class="table table-sm align-middle mb-2">
+        <thead><tr><th>Person</th><th class="text-end">Share</th><th class="text-end">Paid</th><th class="text-end">Balance</th>{% if can_edit %}<th></th>{% endif %}</tr></thead>
+        <tbody>
+        {% for p in bill.participants %}
+        {% set paid = bill.payments|selectattr("payerId", "equalto", p.userId)|map(attribute="amount")|sum %}
+        <tr>
+          <td>{{ p.user.name }}{% if p.userId == bill.creatorId %} <span class="badge text-bg-light">creator</span>{% endif %}</td>
+          <td class="text-end">{{ p.shareAmount|money }}</td>
+          <td class="text-end">{{ paid|money }}</td>
+          <td class="text-end {% if nets[p.userId] < 0 %}text-danger{% elif nets[p.userId] > 0 %}text-success{% endif %}">{{ nets[p.userId]|money }}</td>
+          {% if can_edit %}<td class="text-end">
+            {% if p.userId != bill.creatorId %}
+            <form method="post" action="{{ url_for('shared_expenses.remove_participant', shared_id=bill.sharedExpenseId, user_id=p.userId) }}" data-confirm="Remove {{ p.user.name|e }} from this shared expense?">
+              <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+              <button class="btn btn-sm btn-outline-danger" type="submit" aria-label="Remove">&times;</button>
+            </form>{% endif %}
+          </td>{% endif %}
+        </tr>
+        {% endfor %}
+        </tbody>
+      </table>
+      {% if can_edit %}
+      <form method="post" action="{{ url_for('shared_expenses.add_participant', shared_id=bill.sharedExpenseId) }}" class="input-group input-group-sm">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <input type="email" name="email" class="form-control" placeholder="Add participant by exact email" required>
+        <button class="btn btn-outline-primary" type="submit">Add</button>
+      </form>
+      {% endif %}
+    </div></div>
+
+    <div class="card shadow-sm"><div class="card-body">
+      <h2 class="h6">Who owes whom</h2>
+      {% if owes %}
+      <ul class="list-group list-group-flush" id="owes">
+        {% for debtor, creditor, amount in owes %}
+        <li class="list-group-item px-0"><strong>{{ names[debtor] }}</strong> owes <strong>{{ names[creditor] }}</strong> {{ amount|money }}</li>
+        {% endfor %}
+      </ul>
+      {% elif status == 'Settled' %}<p class="text-success mb-0">Everyone is settled.</p>
+      {% else %}<p class="text-muted mb-0">Nobody has paid yet.</p>{% endif %}
+      {% if bill.remaining_to_pay > 0 %}<p class="small text-muted mt-2 mb-0">Still to be paid toward the bill: {{ bill.remaining_to_pay|money }}</p>{% endif %}
+    </div></div>
+  </div>
+
+  <div class="col-lg-5">
+    <div class="card shadow-sm mb-3"><div class="card-body">
+      <h2 class="h6">Record a payment</h2>
+      {% if bill.remaining_to_pay > 0 %}
+      <form method="post" action="{{ url_for('shared_expenses.add_payment', shared_id=bill.sharedExpenseId) }}" novalidate>
+        {{ pay_form.hidden_tag() }}
+        <div class="mb-2">{{ pay_form.payer.label(class="form-label small") }}{{ pay_form.payer(class="form-select form-select-sm") }}</div>
+        <div class="mb-2">{{ pay_form.amount.label(class="form-label small") }}{{ pay_form.amount(class="form-control form-control-sm", type="number", step="0.01", min="0.01") }}</div>
+        <div class="mb-2">{{ pay_form.paymentDate.label(class="form-label small") }}{{ pay_form.paymentDate(class="form-control form-control-sm") }}</div>
+        <div class="mb-2">{{ pay_form.description.label(class="form-label small") }}{{ pay_form.description(class="form-control form-control-sm") }}</div>
+        {{ pay_form.submit(class="btn btn-primary btn-sm") }}
+      </form>
+      {% else %}<p class="text-muted mb-0">The full amount has been paid.</p>{% endif %}
+    </div></div>
+
+    {% if settle_form %}
+    <div class="card shadow-sm mb-3"><div class="card-body">
+      <h2 class="h6">Settle up</h2>
+      <p class="small text-muted mb-2">FinPact only records this. No money is transferred.</p>
+      <form method="post" action="{{ url_for('shared_expenses.add_settlement', shared_id=bill.sharedExpenseId) }}" novalidate>
+        {{ settle_form.hidden_tag() }}
+        <div class="mb-2">{{ settle_form.receiver.label(class="form-label small") }}{{ settle_form.receiver(class="form-select form-select-sm") }}</div>
+        <div class="mb-2">{{ settle_form.amount.label(class="form-label small") }}{{ settle_form.amount(class="form-control form-control-sm", type="number", step="0.01", min="0.01") }}</div>
+        {{ settle_form.submit(class="btn btn-primary btn-sm") }}
+      </form>
+    </div></div>
+    {% endif %}
+
+    <div class="card shadow-sm mb-3"><div class="card-body">
+      <h2 class="h6">Settlements</h2>
+      {% if settlements %}
+      <div class="table-responsive"><table class="table table-sm align-middle mb-0" id="settlements">
+        {% for st in settlements %}
+        <tr>
+          <td>{{ st.settlementDate.strftime('%d %b') }}</td>
+          <td>{{ names.get(st.payerId, st.payer.name) }} &rarr; {{ names.get(st.receiverId, st.receiver.name) }}</td>
+          <td class="text-end">{{ st.amount|money }}</td>
+          <td><span class="badge {{ {'Pending': 'text-bg-secondary', 'Confirmed': 'text-bg-success', 'Rejected': 'text-bg-danger'}[st.status] }}">{{ st.status }}</span></td>
+          <td class="text-end text-nowrap">
+            {% if st.status == 'Pending' and st.receiverId == current_user.userId %}
+            <form method="post" class="d-inline" action="{{ url_for('shared_expenses.decide', shared_id=bill.sharedExpenseId, settlement_id=st.settlementId, action='confirm') }}">
+              <input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button class="btn btn-sm btn-success" type="submit">Confirm</button></form>
+            <form method="post" class="d-inline" action="{{ url_for('shared_expenses.decide', shared_id=bill.sharedExpenseId, settlement_id=st.settlementId, action='reject') }}">
+              <input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button class="btn btn-sm btn-outline-danger" type="submit">Reject</button></form>
+            {% endif %}
+          </td>
+        </tr>
+        {% endfor %}
+      </table></div>
+      {% else %}<p class="text-muted mb-0">No settlements yet.</p>{% endif %}
+    </div></div>
+
+    <div class="card shadow-sm"><div class="card-body">
+      <h2 class="h6">Payments</h2>
+      {% if bill.payments %}
+      <table class="table table-sm mb-0">
+        {% for pay in bill.payments %}
+        <tr><td>{{ pay.paymentDate.strftime('%d %b') }}</td><td>{{ pay.payer.name }}</td><td class="text-muted small">{{ pay.description or '' }}</td><td class="text-end">{{ pay.amount|money }}</td></tr>
+        {% endfor %}
+      </table>
+      {% else %}<p class="text-muted mb-0">No payments yet.</p>{% endif %}
+    </div></div>
+  </div>
+</div>
+<p class="mt-3"><a href="{{ url_for('shared_expenses.index') }}">&larr; All shared expenses</a></p>
+{% endblock %}
