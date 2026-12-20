@@ -1,0 +1,24 @@
+digraph UC5 {
+  rankdir=LR; splines=true; nodesep=0.4; ranksep=0.9; fontname="Helvetica"; dpi=200;
+  node [fontname="Helvetica", fontsize=11]; edge [fontname="Helvetica", fontsize=9, arrowhead=none];
+  part [shape=none, margin=0, label=<<TABLE BORDER="0" CELLBORDER="0" CELLSPACING="0"><TR><TD FIXEDSIZE="TRUE" WIDTH="34" HEIGHT="58"><IMG SRC="actor.png" SCALE="TRUE"/></TD></TR><TR><TD>Participant</TD></TR></TABLE>>];
+  cred [shape=none, margin=0, label=<<TABLE BORDER="0" CELLBORDER="0" CELLSPACING="0"><TR><TD FIXEDSIZE="TRUE" WIDTH="34" HEIGHT="58"><IMG SRC="actor.png" SCALE="TRUE"/></TD></TR><TR><TD>Creditor<BR/>(is owed money)</TD></TR></TABLE>>];
+  debt [shape=none, margin=0, label=<<TABLE BORDER="0" CELLBORDER="0" CELLSPACING="0"><TR><TD FIXEDSIZE="TRUE" WIDTH="34" HEIGHT="58"><IMG SRC="actor.png" SCALE="TRUE"/></TD></TR><TR><TD>Debtor<BR/>(owes money)</TD></TR></TABLE>>];
+  cred -> part [arrowhead=onormal, style=solid, label="generalization"];
+  
+  subgraph cluster_sys { label="FinPact — Use Case Diagram 5: Shared-expense extensions (SRS v2.0)"; style=rounded; labelloc=b; color="#1f4e79"; fontsize=12;
+    node [shape=ellipse, style=filled, fillcolor="#eaf1fb", color="#1f4e79"];
+    uc24a [label="UC-27 Send settlement reminder\n(FR-24)"];
+    rule [label="Check 24-hour limit\nand balances"];
+    uc24b [label="UC-28 View payment reminders\n(FR-24, FR-17 list)"];
+    read [label="Mark reminder as read"];
+    uc25a [label="UC-29 View activity log\n(FR-25)"];
+    change [label="Change a shared expense\n(create, edit, participants,\npayment, settlement)"];
+    logit [label="UC-30 Record activity entry\n(FR-25, same transaction)"];
+  }
+  cred -> uc24a; uc24b -> debt [dir=none]; part -> uc25a; part -> change;
+  uc24a -> rule [style=dashed, arrowhead=vee, label="«include»"];
+  uc24a -> logit [style=dashed, arrowhead=vee, label="«include»"];
+  read -> uc24b [style=dashed, arrowhead=vee, label="«extend»"];
+  change -> logit [style=dashed, arrowhead=vee, label="«include»"];
+}
