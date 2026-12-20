@@ -10,7 +10,7 @@ from sqlalchemy.exc import SQLAlchemyError
 
 from controllers.expenses.expenses_blueprint import (expense_repo, expenses_bp, flash_budget_notifications,
                                                      refresh_budget_warnings)
-from controllers.expenses.routes import load_category_choices
+from controllers.expenses.fr07_categories_controller import load_category_choices
 from forms.expense_forms import PersonalExpenseForm
 from models import PersonalExpense
 

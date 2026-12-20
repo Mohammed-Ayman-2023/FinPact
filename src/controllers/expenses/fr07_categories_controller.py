@@ -1,4 +1,8 @@
-"""Personal-expense routes (FR-04, FR-05, FR-07). Owner: Jumana Mostafa Kamel."""
+"""FR-07 Fixed expense categories (CONTROLLER). Owner: Jumana Mostafa Kamel.
+
+Model: models/category_model.py (Category), repositories/category_repository.py
+View:  templates/expenses/_fr07_category_select_view.html (category select in the FR-03 and FR-04 pages)
+"""
 from flask import jsonify
 from flask_login import login_required
 
