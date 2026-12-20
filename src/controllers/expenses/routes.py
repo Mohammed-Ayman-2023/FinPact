@@ -150,7 +150,7 @@ def add_expense():
             )
 
     return render_template(
-        "expenses/add.html",
+        "expenses/fr03_add_expense_view.html",
         form=form
     )
 
