@@ -1,4 +1,4 @@
-"""Shared-expense routes (FR-12, FR-13, FR-20, FR-24, FR-25). Owner: Haneen Abd El-Karim Mohamed."""
+"""Shared-expense routes (FR-13, FR-20, FR-24, FR-25). Owner: Haneen Abd El-Karim Mohamed."""
 from datetime import datetime
 
 from flask import abort, flash, redirect, render_template, request, url_for
@@ -6,19 +6,13 @@ from flask_login import current_user, login_required
 
 from controllers.access_guard import get_member_or_404
 from controllers.shared.shared_blueprint import ActionForm, shared_expenses_bp
-from forms.shared_expense_forms import PaymentForm, SettlementForm
+from controllers.shared.fr12_payments_controller import payment_form_for
+from forms.shared_expense_forms import SettlementForm
 from models import balances_model as balances
 from models.settlement import SettlementError, decide_settlement, max_settlement, record_settlement
-from models.shared_expense_model import SharedExpense, SharedExpenseError
+from models.shared_expense_model import SharedExpense
 from models.payment_reminder import REMINDER_COOLDOWN, ReminderError, send_reminder
 from repositories import ActivityRepository, ReminderRepository, SettlementRepository, SharedExpenseRepository
-
-
-def _read_payer():
-    try:
-        return int(request.form.get("paid_by") or 0) or None
-    except ValueError:
-        return None
 
 
 # --------------------------------------------------------------------------- list / create
@@ -45,10 +39,7 @@ def detail(shared_id):
     bill = get_member_or_404(SharedExpense, shared_id)  # CR-2
     nets = balances.net_balances(bill)
     names = {p.userId: p.user.name for p in bill.participants}
-    pay_form = PaymentForm()
-    pay_form.payer.choices = [(p.userId, p.user.name) for p in bill.participants]
-    pay_form.payer.data = current_user.userId
-    pay_form.amount.data = bill.remaining_to_pay if bill.remaining_to_pay > 0 else None
+    pay_form = payment_form_for(bill)  # FR-12
     settle_form = None
     my_net = nets.get(current_user.userId)
     creditors = [(uid, names[uid]) for uid, n in nets.items() if n > 0 and uid != current_user.userId]
@@ -75,27 +66,6 @@ def detail(shared_id):
                            activity=activity, action_form=ActionForm(),
                            owes=balances.who_owes_whom(nets), status=balances.status(bill),
                            pay_form=pay_form, can_edit=bill.can_edit(current_user.userId))
-
-
-# --------------------------------------------------------------------------- payments (FR-12)
-@shared_expenses_bp.route("/<int:shared_id>/payments", methods=["POST"])
-@login_required
-def add_payment(shared_id):
-    bill = get_member_or_404(SharedExpense, shared_id)
-    form = PaymentForm()
-    form.payer.choices = [(p.userId, p.user.name) for p in bill.participants]
-    if form.validate_on_submit():
-        try:
-            bill.add_payment(current_user.userId, form.payer.data, form.amount.data,
-                             form.paymentDate.data, form.description.data)
-            flash("Payment recorded", "success")
-        except SharedExpenseError as e:
-            flash(str(e), "danger")
-    else:
-        for field_errors in form.errors.values():
-            for message in field_errors:
-                flash(message, "danger")
-    return redirect(url_for("shared_expenses.detail", shared_id=shared_id))
 
 
 # --------------------------------------------------------------------------- settlements (FR-20)

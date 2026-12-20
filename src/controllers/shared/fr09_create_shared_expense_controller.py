@@ -10,7 +10,7 @@ from flask_login import current_user, login_required
 from controllers.access_guard import get_member_or_404
 from controllers.shared.fr10_participants_controller import read_participants
 from controllers.shared.fr11_split_bill_controller import current_split_mode, read_custom_shares
-from controllers.shared.routes import _read_payer
+from controllers.shared.fr12_payments_controller import read_payer
 from controllers.shared.shared_blueprint import shared_expenses_bp
 from forms.shared_expense_forms import SharedExpenseForm
 from models.shared_expense_model import SharedExpense, SharedExpenseError
@@ -28,7 +28,7 @@ def create():
                 creator_id=current_user.userId, title=form.title.data, total=form.totalAmount.data,
                 date=form.date.data, description=form.description.data,
                 participant_ids=[u.userId for u in others], split_mode=form.split_mode.data,
-                custom_shares=read_custom_shares(user_ids), payer_id=_read_payer())
+                custom_shares=read_custom_shares(user_ids), payer_id=read_payer())
         except SharedExpenseError as e:
             flash(str(e), "danger")
         else:
@@ -37,7 +37,7 @@ def create():
     return render_template("shared/fr09_shared_expense_form_view.html", form=form, title="New shared expense", others=others,
                            custom=read_custom_shares([current_user.userId] + [u.userId for u in others])
                            if request.method == "POST" else {},
-                           paid_by=_read_payer(), editing=False)
+                           paid_by=read_payer(), editing=False)
 
 
 @shared_expenses_bp.route("/<int:shared_id>/edit", methods=["GET", "POST"])
