@@ -6,7 +6,7 @@ from datetime import datetime
 from sqlalchemy import select
 
 from extensions import db
-from models.budget_monitor import BudgetMonitor
+from models.budget_monitor_model import BudgetMonitor
 from models.budget_notification import BudgetNotification
 
 

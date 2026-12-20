@@ -5,7 +5,7 @@ from flask import abort, render_template, request
 from flask_login import current_user, login_required
 
 from controllers.budgets.budgets_blueprint import budgets_bp, get_current_period
-from models.budget_monitor import BudgetMonitor
+from models.budget_monitor_model import BudgetMonitor
 
 
 # FR-16: Display budget usage
