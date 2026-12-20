@@ -5,9 +5,9 @@ from decimal import Decimal
 import pytest
 
 from extensions import db
-from models.payment import PaymentRecord
-from models.settlement import Settlement
-from models.shared_expense import SharedExpense, SharedExpenseError, SharedExpenseParticipant
+from models.payment_model import PaymentRecord
+from models.settlement_model import Settlement
+from models.shared_expense_model import SharedExpense, SharedExpenseError, SharedExpenseParticipant
 
 
 def count(model):

@@ -5,7 +5,7 @@ A positive net means the person is owed money; a negative net means they owe mon
 """
 from decimal import Decimal
 
-from models.shared_expense import SharedExpense
+from models.shared_expense_model import SharedExpense
 
 ZERO = Decimal("0.00")
 

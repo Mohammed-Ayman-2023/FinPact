@@ -1,11 +1,15 @@
-"""Spending trends page (FR-19). Owner: Haneen Abd El-Karim Mohamed."""
+"""FR-19 Spending trends (CONTROLLER). Owner: Haneen Abd El-Karim Mohamed.
+
+Model: models/spending_trends_model.py
+View:  templates/trends/fr19_spending_trends_view.html
+"""
 import re
 from datetime import date
 
 from flask import Blueprint, render_template, request
 from flask_login import current_user, login_required
 
-from models import spending_trends
+from models import spending_trends_model as spending_trends
 
 trends_bp = Blueprint("trends", __name__, url_prefix="/trends")
 PERIOD = re.compile(r"^\d{4}-(0[1-9]|1[0-2])$")
@@ -26,5 +30,5 @@ def index():
         except ValueError as e:
             error = str(e)
     six = spending_trends.last_six_months(current_user.userId, current)
-    return render_template("trends/index.html", month_a=month_a, month_b=month_b, rows=rows, total=total,
+    return render_template("trends/fr19_spending_trends_view.html", month_a=month_a, month_b=month_b, rows=rows, total=total,
                            error=error, six_labels=[p for p, _ in six], six_values=[float(v) for _, v in six])

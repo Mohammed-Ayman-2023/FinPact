@@ -4,7 +4,7 @@ from decimal import Decimal
 
 import pytest
 
-from models import spending_trends
+from models import spending_trends_model as spending_trends
 
 
 def test_change_percent_rules():

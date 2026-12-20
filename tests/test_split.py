@@ -3,7 +3,7 @@ from decimal import Decimal
 
 import pytest
 
-from models.split import equal_split, validate_custom_split
+from models.split_model import equal_split, validate_custom_split
 
 D = Decimal
 

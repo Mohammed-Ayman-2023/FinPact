@@ -1,6 +1,6 @@
 """Shared-expense activity log (FR-25, bonus). Owner: Haneen Abd El-Karim Mohamed."""
 from extensions import db
-from models.shared_activity import SharedActivity
+from models.shared_activity_model import SharedActivity
 from repositories.base import SqlAlchemyRepository
 
 

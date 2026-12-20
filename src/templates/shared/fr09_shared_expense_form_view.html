@@ -1,0 +1,46 @@
+{# FR-09 Create or edit a shared expense (VIEW). Owner: Haneen Abd El-Karim Mohamed.
+   Includes the FR-10 participant picker, the FR-11 split and the FR-12 "paid by" field. #}
+{% extends "base.html" %}{% from "_macros.html" import field %}
+{% block title %}{{ title }}{% endblock %}
+{% block content %}
+<div class="row justify-content-center"><div class="col-lg-8">
+<div class="card shadow-sm"><div class="card-body p-4">
+  <h1 class="h4 mb-3">{{ title }}</h1>
+  <form method="post" novalidate id="sharedForm">
+    {{ form.hidden_tag() }}
+    <div class="row">
+      <div class="col-md-7">{{ field(form.title) }}</div>
+      <div class="col-md-5">
+        <div class="mb-3">
+          {{ form.totalAmount.label(class="form-label") }}
+          <div class="input-group has-validation">
+            {{ form.totalAmount(class="form-control" ~ (" is-invalid" if form.totalAmount.errors else ""), type="number", step="0.01", min="0.01", id="totalAmount") }}
+            <span class="input-group-text">EGP</span>
+            {% for e in form.totalAmount.errors %}<div class="invalid-feedback">{{ e }}</div>{% endfor %}
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="row">
+      <div class="col-md-5">{{ field(form.date) }}</div>
+      <div class="col-md-7">{{ field(form.description) }}</div>
+    </div>
+
+    {% include "shared/_fr10_participant_picker_view.html" %}
+
+    {% include "shared/_fr11_split_view.html" %}
+
+    {% include "shared/_fr12_paid_by_view.html" %}
+
+    <div class="d-flex gap-2">
+      {{ form.submit(class="btn btn-primary") }}
+      <a class="btn btn-outline-secondary" href="{{ url_for('shared_expenses.detail', shared_id=bill.sharedExpenseId) if editing else url_for('shared_expenses.index') }}">Cancel</a>
+    </div>
+  </form>
+</div></div>
+</div></div>
+{% endblock %}
+{% block scripts %}
+<script>window.FINPACT_LOOKUP_URL = "{{ url_for('shared_expenses.lookup') }}";</script>
+<script src="{{ url_for('static', filename='js/shared_form.js') }}"></script>
+{% endblock %}

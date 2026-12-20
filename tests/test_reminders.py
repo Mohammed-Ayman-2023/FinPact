@@ -5,8 +5,8 @@ from decimal import Decimal
 import pytest
 
 from extensions import db
-from models.payment_reminder import PaymentReminder, ReminderError, send_reminder
-from models.shared_expense import SharedExpense
+from models.payment_reminder_model import PaymentReminder, ReminderError, send_reminder
+from models.shared_expense_model import SharedExpense
 
 D = Decimal
 

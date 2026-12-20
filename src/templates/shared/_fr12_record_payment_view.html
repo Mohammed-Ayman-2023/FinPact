@@ -1,0 +1,14 @@
+{# FR-12 Record a payment (VIEW). Owner: Haneen Abd El-Karim Mohamed #}
+<div class="card shadow-sm mb-3"><div class="card-body">
+  <h2 class="h6">Record a payment</h2>
+  {% if bill.remaining_to_pay > 0 %}
+  <form method="post" action="{{ url_for('shared_expenses.add_payment', shared_id=bill.sharedExpenseId) }}" novalidate>
+    {{ pay_form.hidden_tag() }}
+    <div class="mb-2">{{ pay_form.payer.label(class="form-label small") }}{{ pay_form.payer(class="form-select form-select-sm") }}</div>
+    <div class="mb-2">{{ pay_form.amount.label(class="form-label small") }}{{ pay_form.amount(class="form-control form-control-sm", type="number", step="0.01", min="0.01") }}</div>
+    <div class="mb-2">{{ pay_form.paymentDate.label(class="form-label small") }}{{ pay_form.paymentDate(class="form-control form-control-sm") }}</div>
+    <div class="mb-2">{{ pay_form.description.label(class="form-label small") }}{{ pay_form.description(class="form-control form-control-sm") }}</div>
+    {{ pay_form.submit(class="btn btn-primary btn-sm") }}
+  </form>
+  {% else %}<p class="text-muted mb-0">The full amount has been paid.</p>{% endif %}
+</div></div>

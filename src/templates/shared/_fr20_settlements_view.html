@@ -1,0 +1,37 @@
+{# FR-20 Settle up and the settlements list with confirm / reject (VIEW). Owner: Haneen Abd El-Karim Mohamed #}
+{% if settle_form %}
+<div class="card shadow-sm mb-3"><div class="card-body">
+  <h2 class="h6">Settle up</h2>
+  <p class="small text-muted mb-2">FinPact only records this. No money is transferred.</p>
+  <form method="post" action="{{ url_for('shared_expenses.add_settlement', shared_id=bill.sharedExpenseId) }}" novalidate>
+    {{ settle_form.hidden_tag() }}
+    <div class="mb-2">{{ settle_form.receiver.label(class="form-label small") }}{{ settle_form.receiver(class="form-select form-select-sm") }}</div>
+    <div class="mb-2">{{ settle_form.amount.label(class="form-label small") }}{{ settle_form.amount(class="form-control form-control-sm", type="number", step="0.01", min="0.01") }}</div>
+    {{ settle_form.submit(class="btn btn-primary btn-sm") }}
+  </form>
+</div></div>
+{% endif %}
+
+<div class="card shadow-sm mb-3"><div class="card-body">
+  <h2 class="h6">Settlements</h2>
+  {% if settlements %}
+  <div class="table-responsive"><table class="table table-sm align-middle mb-0" id="settlements">
+    {% for st in settlements %}
+    <tr>
+      <td>{{ st.settlementDate.strftime('%d %b') }}</td>
+      <td>{{ names.get(st.payerId, st.payer.name) }} &rarr; {{ names.get(st.receiverId, st.receiver.name) }}</td>
+      <td class="text-end">{{ st.amount|money }}</td>
+      <td><span class="badge {{ {'Pending': 'text-bg-secondary', 'Confirmed': 'text-bg-success', 'Rejected': 'text-bg-danger'}[st.status] }}">{{ st.status }}</span></td>
+      <td class="text-end text-nowrap">
+        {% if st.status == 'Pending' and st.receiverId == current_user.userId %}
+        <form method="post" class="d-inline" action="{{ url_for('shared_expenses.decide', shared_id=bill.sharedExpenseId, settlement_id=st.settlementId, action='confirm') }}">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button class="btn btn-sm btn-success" type="submit">Confirm</button></form>
+        <form method="post" class="d-inline" action="{{ url_for('shared_expenses.decide', shared_id=bill.sharedExpenseId, settlement_id=st.settlementId, action='reject') }}">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button class="btn btn-sm btn-outline-danger" type="submit">Reject</button></form>
+        {% endif %}
+      </td>
+    </tr>
+    {% endfor %}
+  </table></div>
+  {% else %}<p class="text-muted mb-0">No settlements yet.</p>{% endif %}
+</div></div>

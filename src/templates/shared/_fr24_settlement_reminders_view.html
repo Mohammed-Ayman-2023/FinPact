@@ -1,0 +1,22 @@
+{# FR-24 Remind people who owe you, at most once per 24 hours (VIEW, bonus). Owner: Haneen Abd El-Karim Mohamed #}
+{% if debtors %}
+<div class="card shadow-sm mb-3" id="reminders"><div class="card-body">
+  <h2 class="h6">Remind people who owe you</h2>
+  <p class="small text-muted">They get an in-app reminder on their Notifications page. One reminder per person every 24 hours.</p>
+  <table class="table table-sm align-middle mb-0">
+    {% for d in debtors %}
+    <tr>
+      <td>{{ d.name }}</td><td class="text-end">{{ d.owes|money }}</td>
+      <td class="text-end">
+        {% if d.can_remind %}
+        <form method="post" class="d-inline" action="{{ url_for('shared_expenses.remind', shared_id=bill.sharedExpenseId, user_id=d.userId) }}">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button class="btn btn-sm btn-outline-primary" type="submit">Send reminder</button></form>
+        {% else %}
+        <span class="small text-muted">Reminded {{ d.last_sent.strftime('%d %b %H:%M') }}</span>
+        {% endif %}
+      </td>
+    </tr>
+    {% endfor %}
+  </table>
+</div></div>
+{% endif %}

@@ -1,0 +1,13 @@
+{# FR-12 Who owes whom (VIEW). Owner: Haneen Abd El-Karim Mohamed #}
+<div class="card shadow-sm"><div class="card-body">
+  <h2 class="h6">Who owes whom</h2>
+  {% if owes %}
+  <ul class="list-group list-group-flush" id="owes">
+    {% for debtor, creditor, amount in owes %}
+    <li class="list-group-item px-0"><strong>{{ names[debtor] }}</strong> owes <strong>{{ names[creditor] }}</strong> {{ amount|money }}</li>
+    {% endfor %}
+  </ul>
+  {% elif status == 'Settled' %}<p class="text-success mb-0">Everyone is settled.</p>
+  {% else %}<p class="text-muted mb-0">Nobody has paid yet.</p>{% endif %}
+  {% if bill.remaining_to_pay > 0 %}<p class="small text-muted mt-2 mb-0">Still to be paid toward the bill: {{ bill.remaining_to_pay|money }}</p>{% endif %}
+</div></div>
