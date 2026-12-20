@@ -9,4 +9,3 @@ from models import balances, expense_query, split  # noqa: F401
 from models.budget import Budget  # noqa: F401
 from models.category_budget_limit import CategoryBudgetLimit  # noqa: F401
 from models.budget_notification import BudgetNotification  # noqa: F401
-from models.recurring_expense import RecurringExpense  # noqa: F401
