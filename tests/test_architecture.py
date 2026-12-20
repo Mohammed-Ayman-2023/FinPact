@@ -11,7 +11,7 @@ import pytest
 
 from app import create_app
 from config import DevelopmentConfig, ProductionConfig, TestingConfig, get_config
-from models.user import User
+from models.user_model import User
 from patterns.password_hasher import BcryptPasswordHasher, PasswordHasher, set_password_hasher
 from patterns.split_strategy import (CustomSplitStrategy, EqualSplitStrategy, SplitError, available_modes,
                                      get_split_strategy)

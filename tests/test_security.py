@@ -7,7 +7,7 @@ import pytest
 from extensions import db
 from models.budget import Budget
 from models.budget_notification import BudgetNotification
-from models.user import User
+from models.user_model import User
 
 PROTECTED = ["/dashboard", "/expenses/", "/expenses/add", "/expenses/categories", "/shared/", "/shared/new",
              "/budgets/", "/budgets/set", "/notifications/", "/analytics/", "/trends/"]

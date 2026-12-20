@@ -1,6 +1,6 @@
 """FR-21 (bonus): profile and change password. Owner: Mohammed Ayman."""
 from extensions import db
-from models.user import User
+from models.user_model import User
 
 from conftest import PASSWORD
 

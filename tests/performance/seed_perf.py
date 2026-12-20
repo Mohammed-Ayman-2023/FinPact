@@ -12,7 +12,7 @@ from app import create_app
 from extensions import db
 from models.personal_expense import PersonalExpense
 from models.shared_expense import SharedExpense
-from models.user import User
+from models.user_model import User
 
 random.seed(203)
 app = create_app("development")

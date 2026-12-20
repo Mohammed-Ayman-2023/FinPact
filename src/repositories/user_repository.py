@@ -2,7 +2,7 @@
 from datetime import datetime
 
 from extensions import db
-from models.user import User
+from models.user_model import User
 from repositories.base import SqlAlchemyRepository
 
 

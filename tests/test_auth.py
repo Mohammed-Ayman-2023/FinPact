@@ -2,7 +2,7 @@
 import pytest
 
 from extensions import db
-from models.user import User
+from models.user_model import User
 
 
 def register(client, name="Ali Hassan", email="ali@example.com", password="abc12345", confirm=None):
