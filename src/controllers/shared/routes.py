@@ -94,7 +94,7 @@ def create():
         else:
             flash("Shared expense created", "success")
             return redirect(url_for("shared_expenses.detail", shared_id=bill.sharedExpenseId))
-    return render_template("shared/form.html", form=form, title="New shared expense", others=others,
+    return render_template("shared/fr09_shared_expense_form_view.html", form=form, title="New shared expense", others=others,
                            custom=_read_custom_shares([current_user.userId] + [u.userId for u in others])
                            if request.method == "POST" else {},
                            paid_by=_read_payer(), editing=False)
@@ -174,7 +174,7 @@ def edit(shared_id):
             flash("Shared expense updated", "success")
             return redirect(url_for("shared_expenses.detail", shared_id=shared_id))
     custom = _read_custom_shares(bill.participant_ids) if request.method == "POST" else current_shares
-    return render_template("shared/form.html", form=form, title="Edit shared expense", bill=bill,
+    return render_template("shared/fr09_shared_expense_form_view.html", form=form, title="Edit shared expense", bill=bill,
                            others=[p.user for p in bill.participants if p.userId != bill.creatorId],
                            custom=custom, paid_by=None, editing=True)
 
