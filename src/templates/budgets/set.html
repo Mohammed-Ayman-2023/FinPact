@@ -1,0 +1,120 @@
+
+{% extends "base.html" %}
+
+{% block title %}Set Monthly Budget - FinPact{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2>Set Monthly Budget</h2>
+        <a href="{{ url_for('budgets.index') }}"
+           class="btn btn-outline-secondary">
+            Back to Budgets
+        </a>
+    </div>
+
+    <div class="card shadow-sm">
+        <div class="card-body">
+
+            {% if confirm_update and existing_budget %}
+
+                <div class="alert alert-warning">
+                    <h5>Budget Already Exists</h5>
+
+                    <p>
+                        A budget for {{ existing_budget.period }}
+                        already exists
+                        (EGP {{ "%.2f"|format(existing_budget.totalAmount) }}).
+                        Do you want to update it?
+                    </p>
+
+                    <form method="POST">
+
+                        {{ form.csrf_token }}
+
+                        {{ form.period(
+                            type="hidden",
+                            value=existing_budget.period
+                        ) }}
+
+                        {{ form.totalAmount(
+                            type="hidden",
+                            value=form.totalAmount.data
+                        ) }}
+
+                        {{ form.confirm_update(
+                            type="hidden",
+                            value="yes"
+                        ) }}
+
+                        <button type="submit" class="btn btn-warning">
+                            Confirm Update
+                        </button>
+
+                        <a href="{{ url_for('budgets.index') }}"
+                           class="btn btn-secondary">
+                            Cancel
+                        </a>
+
+                    </form>
+                </div>
+
+            {% else %}
+
+                <form method="POST">
+
+                    {{ form.hidden_tag() }}
+
+                    <div class="mb-3">
+                        {{ form.period.label(class="form-label") }}
+
+                        {{ form.period(
+                            class="form-control",
+                            type="month"
+                        ) }}
+
+                        {% for error in form.period.errors %}
+                            <div class="text-danger small">
+                                {{ error }}
+                            </div>
+                        {% endfor %}
+                    </div>
+
+                    <div class="mb-3">
+                        {{ form.totalAmount.label(class="form-label") }}
+
+                        {{ form.totalAmount(
+                            class="form-control",
+                            placeholder="Enter monthly budget",
+                            step="0.01",
+                            min="0.01",
+                            max="1000000"
+                        ) }}
+
+                        {% for error in form.totalAmount.errors %}
+                            <div class="text-danger small">
+                                {{ error }}
+                            </div>
+                        {% endfor %}
+                    </div>
+
+                    <div class="d-flex gap-2">
+
+                        {{ form.submit(class="btn btn-primary") }}
+
+                        <a href="{{ url_for('budgets.index') }}"
+                           class="btn btn-secondary">
+                            Cancel
+                        </a>
+
+                    </div>
+
+                </form>
+
+            {% endif %}
+
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,8 @@
+"""Personal expenses domain (FR-04..FR-08) plus CSV export (FR-22) and recurring expenses (FR-23)."""
+from controllers.expenses.export import expense_export_bp
+from controllers.expenses.history import history_bp
+from controllers.expenses.recurring import recurring_bp
+from controllers.expenses.routes import expenses_bp
+
+# recurring_bp is registered before expenses_bp so /expenses/recurring/ is matched first.
+BLUEPRINTS = (recurring_bp, expense_export_bp, expenses_bp, history_bp)

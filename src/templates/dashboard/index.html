@@ -1,8 +1,162 @@
+{# Dashboard (VIEW). Summary cards: Mohammed (FR-03); budget cards: Jumana (FR-16, FR-17); charts reuse FR-18/FR-19 data #}
 {% extends "base.html" %}
-{% block title %}Dashboard · FinPact{% endblock %}
+{% block title %}Dashboard{% endblock %}
+
 {% block content %}
-<div class="card shadow-sm"><div class="card-body">
-  <h1 class="h3">Welcome to FinPact</h1>
-  <p class="mb-0">Your dashboard will show your balances and recent activity here.</p>
-</div></div>
+
+<div class="hero mb-4 d-flex flex-wrap justify-content-between align-items-center gap-3">
+  <div>
+    <h1 class="h3 mb-1">Hello, {{ current_user.name.split()[0] }}</h1>
+    <p class="mb-0 opacity-75">Here is your money picture for {{ month_name }}.</p>
+  </div>
+  <div class="d-flex flex-wrap gap-2">
+    <a class="btn btn-light" href="{{ url_for('expenses.add_expense') }}"><i class="bi bi-plus-lg"></i> Add expense</a>
+    <a class="btn btn-outline-light" href="{{ url_for('shared_expenses.create') }}"><i class="bi bi-people"></i> New shared expense</a>
+  </div>
+</div>
+
+<div class="row g-3 mb-4">
+  <div class="col-md-4">
+    <div class="card stat-card h-100"><div class="card-body">
+      <div class="stat-icon blue"><i class="bi bi-calendar3"></i></div>
+      <div>
+        <div class="stat-label">Spent in {{ month_name }}</div>
+        <div class="stat-value" data-countup="{{ month_total or 0 }}">{{ month_total|money }}</div>
+      </div>
+    </div></div>
+  </div>
+  <div class="col-md-4">
+    <div class="card stat-card h-100"><div class="card-body">
+      <div class="stat-icon red"><i class="bi bi-arrow-up-right-circle"></i></div>
+      <div>
+        <div class="stat-label">You owe</div>
+        <div class="stat-value text-danger" data-countup="{{ you_owe or 0 }}" id="you-owe">{{ you_owe|money }}</div>
+      </div>
+    </div></div>
+  </div>
+  <div class="col-md-4">
+    <div class="card stat-card h-100"><div class="card-body">
+      <div class="stat-icon green"><i class="bi bi-arrow-down-left-circle"></i></div>
+      <div>
+        <div class="stat-label">You are owed</div>
+        <div class="stat-value text-success" data-countup="{{ you_are_owed or 0 }}" id="you-are-owed">{{ you_are_owed|money }}</div>
+      </div>
+    </div></div>
+  </div>
+</div>
+
+<div class="row g-3 mb-4">
+  {# FR-16: Monthly budget summary #}
+  <div class="col-lg-6">{% include "dashboard/_budget.html" %}</div>
+  {# FR-17: Budget notifications summary #}
+  <div class="col-lg-6">{% include "dashboard/_notifications.html" %}</div>
+</div>
+
+<div class="row g-3 mb-4">
+  <div class="col-lg-5">
+    <div class="card h-100"><div class="card-body">
+      <div class="d-flex justify-content-between align-items-center mb-2">
+        <h2 class="h6 mb-0">This month by category</h2>
+        <a class="small" href="{{ url_for('analytics.index') }}">Analytics <i class="bi bi-arrow-right"></i></a>
+      </div>
+      {% if chart_categories %}
+        <div class="chart-box"><canvas id="dashCategories" aria-label="Spending by category this month" role="img"></canvas></div>
+      {% else %}
+        <div class="empty-state"><i class="bi bi-pie-chart"></i>No expenses this month yet.</div>
+      {% endif %}
+    </div></div>
+  </div>
+  <div class="col-lg-7">
+    <div class="card h-100"><div class="card-body">
+      <div class="d-flex justify-content-between align-items-center mb-2">
+        <h2 class="h6 mb-0">Last six months</h2>
+        <a class="small" href="{{ url_for('trends.index') }}">Trends <i class="bi bi-arrow-right"></i></a>
+      </div>
+      <div class="chart-box"><canvas id="dashTrend" aria-label="Total spending for the last six months" role="img"></canvas></div>
+    </div></div>
+  </div>
+</div>
+
+<div class="row g-3">
+  <div class="col-lg-7">
+    <div class="card h-100"><div class="card-body">
+      <div class="d-flex justify-content-between align-items-center mb-2">
+        <h2 class="h6 mb-0">Recent expenses</h2>
+        <a class="small" href="{{ url_for('history.index') }}">See all <i class="bi bi-arrow-right"></i></a>
+      </div>
+      {% if recent %}
+        <div class="table-responsive"><table class="table table-sm table-hover align-middle mb-0">
+          {% for e in recent %}
+            <tr>
+              <td class="text-nowrap text-muted">{{ e.date.strftime('%d %b') }}</td>
+              <td><span class="badge bg-body-secondary text-body border">{{ e.category.name }}</span></td>
+              <td class="text-muted d-none d-sm-table-cell">{{ e.description or '' }}</td>
+              <td class="text-end fw-semibold text-nowrap">{{ e.amount|money }}</td>
+            </tr>
+          {% endfor %}
+        </table></div>
+      {% else %}
+        <div class="empty-state"><i class="bi bi-receipt"></i>No expenses recorded yet.
+          <div class="mt-2"><a class="btn btn-sm btn-primary" href="{{ url_for('expenses.add_expense') }}">Add your first expense</a></div></div>
+      {% endif %}
+    </div></div>
+  </div>
+  <div class="col-lg-5">
+    <div class="card h-100"><div class="card-body">
+      <div class="d-flex justify-content-between align-items-center mb-2">
+        <h2 class="h6 mb-0">Open shared expenses</h2>
+        <a class="small" href="{{ url_for('shared_expenses.index') }}">See all <i class="bi bi-arrow-right"></i></a>
+      </div>
+      {% if open_bills %}
+        <ul class="list-group list-group-flush">
+          {% for b in open_bills %}
+            <li class="list-group-item d-flex justify-content-between align-items-center px-0">
+              <a class="text-decoration-none" href="{{ url_for('shared_expenses.detail', shared_id=b.sharedExpenseId) }}"><i class="bi bi-people me-1"></i>{{ b.title }}</a>
+              <span class="fw-semibold">{{ b.totalAmount|money }}</span>
+            </li>
+          {% endfor %}
+        </ul>
+      {% else %}
+        <div class="empty-state"><i class="bi bi-emoji-smile"></i>Nothing open. You are all settled.</div>
+      {% endif %}
+    </div></div>
+  </div>
+</div>
+
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='vendor/chartjs/chart.umd.min.js') }}"></script>
+<script>
+(function () {
+  if (!window.Chart) { return; }
+  FinPactChart.style();
+  var charts = [];
+  var cats = {{ chart_categories|tojson }};
+  var trend = {{ chart_trend|tojson }};
+  var catEl = document.getElementById("dashCategories");
+  if (catEl && cats.length) {
+    charts.push(new Chart(catEl, {
+      type: "doughnut",
+      data: { labels: cats.map(function (c) { return c.label; }),
+              datasets: [{ data: cats.map(function (c) { return c.total; }), backgroundColor: FinPactChart.palette, borderWidth: 0, hoverOffset: 8 }] },
+      options: { maintainAspectRatio: false, cutout: "62%",
+                 plugins: { legend: { position: "right", labels: { usePointStyle: true, boxWidth: 8 } },
+                            tooltip: { callbacks: { label: function (c) { return " " + c.label + ": " + c.parsed.toLocaleString("en-US", {minimumFractionDigits: 2}) + " EGP"; } } } } }
+    }));
+  }
+  var trendEl = document.getElementById("dashTrend");
+  if (trendEl) {
+    var ctx = trendEl.getContext("2d"), grad = ctx.createLinearGradient(0, 0, 0, 240);
+    grad.addColorStop(0, "rgba(47,111,171,.9)"); grad.addColorStop(1, "rgba(20,184,166,.55)");
+    charts.push(new Chart(trendEl, {
+      type: "bar",
+      data: { labels: trend.map(function (t) { return t.label; }),
+              datasets: [{ label: "Spent (EGP)", data: trend.map(function (t) { return t.total; }), backgroundColor: grad, borderRadius: 8, maxBarThickness: 46 }] },
+      options: { maintainAspectRatio: false, plugins: { legend: { display: false } },
+                 scales: { y: { beginAtZero: true, grid: { color: FinPactChart.gridColor() } }, x: { grid: { display: false } } } }
+    }));
+  }
+})();
+</script>
 {% endblock %}

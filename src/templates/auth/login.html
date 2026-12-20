@@ -1,3 +1,30 @@
-{% extends "base.html" %}
-{% block title %}Login · FinPact{% endblock %}
-{% block content %}<h1 class="h3">Login</h1><p>Login is being implemented in issue #5.</p>{% endblock %}
+{# FR-02 Login (VIEW). Owner: Mohammed Ayman #}
+{% extends "base.html" %}{% from "_macros.html" import field %}
+{% block title %}Log in{% endblock %}
+{% block content %}
+<div class="auth-wrap"><div class="row justify-content-center"><div class="col-lg-10 col-xl-9">
+  <div class="card auth-card"><div class="row g-0">
+    <div class="col-md-5 auth-side d-none d-md-block">
+      <h2 class="h4 fw-bold mb-3"><i class="bi bi-wallet2"></i> FinPact</h2>
+      <p class="opacity-75">Track your own spending and share bills with friends, without moving any money.</p>
+      <ul class="list-unstyled mt-4 mb-0">
+        <li><i class="bi bi-check-circle-fill"></i>Personal expenses and history</li>
+        <li><i class="bi bi-check-circle-fill"></i>Fair bill splitting and settlements</li>
+        <li><i class="bi bi-check-circle-fill"></i>Budgets with early warnings</li>
+        <li><i class="bi bi-check-circle-fill"></i>Analytics and monthly trends</li>
+      </ul>
+    </div>
+    <div class="col-md-7"><div class="card-body p-4 p-lg-5">
+      <h1 class="h4 mb-1">Log in to FinPact</h1>
+      <p class="text-muted mb-4">Welcome back. Enter your email and password.</p>
+      <form method="post" novalidate>
+        {{ form.hidden_tag() }}
+        {{ field(form.email) }}
+        {{ field(form.password) }}
+        {{ form.submit(class="btn btn-primary w-100 py-2") }}
+      </form>
+      <p class="mt-3 mb-0 text-center small">New here? <a href="{{ url_for('auth.register') }}">Create an account</a></p>
+    </div></div>
+  </div></div>
+</div></div></div>
+{% endblock %}

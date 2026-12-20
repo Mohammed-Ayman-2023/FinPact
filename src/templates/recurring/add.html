@@ -1,0 +1,20 @@
+{# FR-23 Add a recurring monthly expense (VIEW, bonus). Owner: Jumana Mostafa Kamel #}
+{% extends "base.html" %}{% from "_macros.html" import field %}
+{% block title %}Add recurring expense{% endblock %}
+{% block content %}
+<div class="row justify-content-center"><div class="col-md-8 col-lg-6">
+  <div class="card shadow-sm"><div class="card-body p-4">
+    <h1 class="h4 mb-3">Add recurring monthly expense</h1>
+    <form method="post" novalidate>
+      {{ form.hidden_tag() }}
+      {{ field(form.amount) }}
+      {{ field(form.categoryId) }}
+      {{ field(form.description) }}
+      {{ field(form.dayOfMonth, help="Days 29-31 are not allowed so every month has the day.") }}
+      {{ field(form.startPeriod, help="First month to add, as YYYY-MM.") }}
+      {{ form.submit(class="btn btn-primary") }}
+      <a class="btn btn-link" href="{{ url_for('recurring.index') }}">Cancel</a>
+    </form>
+  </div></div>
+</div></div>
+{% endblock %}

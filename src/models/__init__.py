@@ -1,2 +1,12 @@
-"""Database models are added here as their features are implemented."""
-from models.shared_activity import SharedActivity  # noqa: F401
+"""MODEL layer: one file per entity (SDS Table 5). Importing this package registers every model."""
+from models.user import User  # noqa: F401
+from models.category import Category, ExpenseCategory  # noqa: F401
+from models.personal_expense import PersonalExpense  # noqa: F401
+from models.shared_expense import SharedExpense, SharedExpenseParticipant  # noqa: F401
+from models.payment import PaymentRecord  # noqa: F401
+from models.settlement import Settlement  # noqa: F401
+from models import balances, expense_query, split  # noqa: F401
+from models.budget import Budget  # noqa: F401
+from models.category_budget_limit import CategoryBudgetLimit  # noqa: F401
+from models.budget_notification import BudgetNotification  # noqa: F401
+from models.recurring_expense import RecurringExpense  # noqa: F401

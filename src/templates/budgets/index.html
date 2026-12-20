@@ -1,0 +1,203 @@
+
+{% extends "base.html" %}
+
+{% block title %}My Budgets - FinPact{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2>My Monthly Budget</h2>
+
+        <a href="{{ url_for('budgets.set_budget') }}"
+           class="btn btn-primary">
+            Set Budget
+        </a>
+    </div>
+
+    <form method="GET"
+          action="{{ url_for('budgets.index') }}"
+          class="row g-2 mb-4">
+
+        <div class="col-md-4">
+            <label for="period" class="form-label">Select Month</label>
+
+            <input
+                type="month"
+                id="period"
+                name="period"
+                class="form-control"
+                value="{{ period }}"
+                required
+            >
+        </div>
+
+        <div class="col-md-2 d-flex align-items-end">
+            <button class="btn btn-outline-primary w-100"
+                    type="submit">
+                View
+            </button>
+        </div>
+    </form>
+
+    {% if usage.budget %}
+
+        <div class="card shadow-sm mb-4">
+            <div class="card-body">
+
+                <h5>Overall Monthly Budget</h5>
+
+                <h3>
+                    EGP {{ "%.2f"|format(usage.spent) }}
+                    /
+                    EGP {{ "%.2f"|format(usage.budget.totalAmount) }}
+                </h3>
+
+                <p>
+                    Usage: {{ usage.percent }}%
+                </p>
+
+                {% set bar_color =
+                    'bg-danger' if usage.percent >= 100
+                    else ('bg-warning' if usage.percent >= 80
+                    else 'bg-success')
+                %}
+
+                <div class="progress mb-3"
+                     role="progressbar"
+                     aria-valuenow="{{ usage.percent }}"
+                     aria-valuemin="0"
+                     aria-valuemax="100"
+                     style="height: 22px;">
+
+                    <div class="progress-bar {{ bar_color }}"
+                         data-progress="{{ usage.percent }}">
+                        {{ usage.state }}
+                    </div>
+
+                </div>
+
+                {% if usage.remaining < 0 %}
+                    <p class="text-danger">
+                        Over budget by EGP
+                        {{ "%.2f"|format(-usage.remaining) }}
+                    </p>
+                {% else %}
+                    <p class="text-success">
+                        Remaining: EGP
+                        {{ "%.2f"|format(usage.remaining) }}
+                    </p>
+                {% endif %}
+
+                <a href="{{ url_for(
+                    'budgets.manage_limits',
+                    period=period
+                ) }}"
+                   class="btn btn-outline-primary mt-2">
+                    Manage Category Limits
+                </a>
+
+            </div>
+        </div>
+
+        <h4 class="mb-3">Category Spending Limits</h4>
+
+        {% if usage.limits %}
+
+            {% for item in usage.limits %}
+
+                <div class="card shadow-sm mb-3">
+                    <div class="card-body">
+
+                        <h5>{{ item.category_name }}</h5>
+
+                        <p>
+                            EGP {{ "%.2f"|format(item.spent) }}
+                            /
+                            EGP {{ "%.2f"|format(item.limit_amount) }}
+                        </p>
+
+                        <p>{{ item.percent }}% used</p>
+
+                        {% set category_color =
+                            'bg-danger' if item.percent >= 100
+                            else ('bg-warning' if item.percent >= 80
+                            else 'bg-success')
+                        %}
+
+                        <div class="progress mb-2"
+                             style="height: 18px;">
+
+                            <div class="progress-bar {{ category_color }}"
+                                 data-progress="{{ item.percent }}">
+                            </div>
+
+                        </div>
+
+                        {% if item.remaining < 0 %}
+                            <p class="text-danger">
+                                Over limit by EGP
+                                {{ "%.2f"|format(-item.remaining) }}
+                            </p>
+                        {% else %}
+                            <p class="text-success">
+                                Remaining: EGP
+                                {{ "%.2f"|format(item.remaining) }}
+                            </p>
+                        {% endif %}
+
+                    </div>
+                </div>
+
+            {% endfor %}
+
+        {% else %}
+
+            <div class="alert alert-info">
+                No category limits have been set for this month.
+            </div>
+
+        {% endif %}
+
+    {% else %}
+
+        <div class="alert alert-info">
+            <h5>No budget set for this month.</h5>
+
+            <p>
+                Set a monthly budget to start monitoring your spending.
+            </p>
+
+            <a href="{{ url_for('budgets.set_budget') }}"
+               class="btn btn-primary">
+                Set Monthly Budget
+            </a>
+        </div>
+
+    {% endif %}
+
+</div>
+
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+
+    document.querySelectorAll(".progress-bar[data-progress]").forEach(
+        function (bar) {
+
+            const percentage = Number(bar.dataset.progress);
+
+            if (Number.isFinite(percentage)) {
+                const safePercentage = Math.min(
+                    Math.max(percentage, 0),
+                    100
+                );
+
+                bar.style.width = safePercentage + "%";
+            }
+        }
+    );
+
+});
+</script>
+
+{% endblock %}
