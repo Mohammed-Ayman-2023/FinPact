@@ -7,7 +7,7 @@
 <div class="d-flex flex-wrap gap-2 justify-content-between align-items-center mb-3">
   <h1 class="h3 mb-0">My expenses</h1>
   <div class="d-flex flex-wrap gap-2">
-    <a class="btn btn-outline-secondary" id="export-csv" href="{{ url_for('expense_export.export_personal_expenses', **link_args) }}"><i class="bi bi-download"></i> Export CSV</a>
+    {% include "expenses/_fr22_csv_export_view.html" %}
     <a class="btn btn-outline-secondary" href="{{ url_for('recurring.index') }}"><i class="bi bi-arrow-repeat"></i> Recurring</a>
     <a class="btn btn-primary" href="{{ url_for('expenses.add_expense') }}"><i class="bi bi-plus-lg"></i> Add expense</a>
   </div>

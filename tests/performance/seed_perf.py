@@ -10,7 +10,7 @@ from decimal import Decimal
 
 from app import create_app
 from extensions import db
-from models.personal_expense import PersonalExpense
+from models.personal_expense_model import PersonalExpense
 from models.shared_expense import SharedExpense
 from models.user_model import User
 

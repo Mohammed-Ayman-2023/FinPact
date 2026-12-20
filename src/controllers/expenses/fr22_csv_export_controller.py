@@ -1,5 +1,9 @@
 
-"""CSV export for personal expenses (FR-22)."""
+"""FR-22 Export personal expenses to CSV (CONTROLLER, bonus). Owner: Jumana Mostafa Kamel.
+
+Model: repositories/expense_repository.py, models/personal_expense_model.py
+View:  templates/expenses/_fr22_csv_export_view.html (button in the FR-06 history page); the response is a .csv file
+"""
 
 import csv
 from datetime import date

@@ -1,6 +1,6 @@
 """Recurring monthly expenses (FR-23, bonus). Owner: Jumana Mostafa Kamel."""
 from extensions import db
-from models.recurring_expense import RecurringExpense
+from models.recurring_expense_model import RecurringExpense
 from repositories.base import SqlAlchemyRepository
 
 

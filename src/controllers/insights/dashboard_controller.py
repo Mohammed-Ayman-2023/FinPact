@@ -13,7 +13,7 @@ from flask_login import current_user, login_required
 
 from models import balances
 from repositories import ExpenseRepository, NotificationRepository, SharedExpenseRepository
-from models.budget_monitor import BudgetMonitor
+from models.budget_monitor_model import BudgetMonitor
 from models.spending_analytics_model import by_category
 from models.spending_trends import last_six_months
 

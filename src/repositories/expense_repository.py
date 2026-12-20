@@ -9,8 +9,8 @@ from decimal import Decimal
 from sqlalchemy import func
 
 from extensions import db
-from models.category import ExpenseCategory
-from models.personal_expense import PersonalExpense
+from models.category_model import ExpenseCategory
+from models.personal_expense_model import PersonalExpense
 from repositories.base import SqlAlchemyRepository
 
 

@@ -1,6 +1,6 @@
 """Fixed categories (FR-07). Owner: Jumana Mostafa Kamel."""
 from extensions import db
-from models.category import ExpenseCategory
+from models.category_model import ExpenseCategory
 from repositories.base import SqlAlchemyRepository
 
 

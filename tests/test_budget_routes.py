@@ -8,9 +8,9 @@ from decimal import Decimal
 import pytest
 
 from extensions import db
-from models.budget import Budget
-from models.budget_notification import BudgetNotification
-from models.category_budget_limit import CategoryBudgetLimit
+from models.budget_model import Budget
+from models.budget_notification_model import BudgetNotification
+from models.category_budget_limit_model import CategoryBudgetLimit
 
 PERIOD = date.today().strftime("%Y-%m")
 TODAY = date.today()

@@ -5,9 +5,9 @@ from decimal import Decimal
 import pytest
 
 from extensions import db
-from models.budget import Budget
-from models.category_budget_limit import CategoryBudgetLimit
-from models.budget_monitor import BudgetMonitor
+from models.budget_model import Budget
+from models.category_budget_limit_model import CategoryBudgetLimit
+from models.budget_monitor_model import BudgetMonitor
 
 
 def make_budget(user, total="100.00", period="2026-11"):
