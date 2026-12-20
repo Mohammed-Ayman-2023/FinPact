@@ -5,7 +5,7 @@ from decimal import Decimal
 import pytest
 
 from extensions import db
-from models.budget import Budget
+from models.budget_model import Budget
 from models.category_budget_limit import CategoryBudgetLimit
 from models.budget_monitor import BudgetMonitor
 

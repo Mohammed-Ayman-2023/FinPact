@@ -4,7 +4,7 @@
 from sqlalchemy.dialects import mysql
 
 from extensions import db
-from models.budget import Budget
+from models.budget_model import Budget
 
 
 class BudgetNotification(db.Model):

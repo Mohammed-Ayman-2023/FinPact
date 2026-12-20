@@ -18,7 +18,7 @@ from sqlalchemy.exc import SQLAlchemyError
 
 from repositories import BudgetRepository, LimitRepository
 
-from models.budget import Budget
+from models.budget_model import Budget
 from models.budget_monitor import BudgetMonitor
 from models.category_budget_limit import CategoryBudgetLimit
 from models.budget_warnings import check_thresholds

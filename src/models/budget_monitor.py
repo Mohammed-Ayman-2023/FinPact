@@ -8,7 +8,7 @@ from decimal import Decimal
 from sqlalchemy import func, select
 
 from extensions import db
-from models.budget import Budget
+from models.budget_model import Budget
 from models.personal_expense_model import PersonalExpense
 
 
