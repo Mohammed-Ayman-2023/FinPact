@@ -12,7 +12,7 @@ class User(db.Model, UserMixin):
     name = db.Column(db.String(50), nullable=False)
     email = db.Column(db.String(100), nullable=False, unique=True)
     passwordHash = db.Column(db.String(255), nullable=False)
-    # FR-21: set when the password changes; sessions started before it are ended (see controllers/auth/account.py).
+    # FR-21: set when the password changes; sessions started before it are ended (see controllers/auth/fr21_account_settings_controller.py).
     passwordChangedAt = db.Column(db.DateTime, nullable=True)
 
     # Flask-Login uses get_id() to store the user in the session.

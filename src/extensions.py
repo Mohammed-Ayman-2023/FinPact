@@ -1,6 +1,6 @@
 """Extension instances. They are bound to the app in create_app(). Owner: Mohammed Ayman.
 
-The user loader lives in models/user.py (FR-02).
+The user loader lives in models/user_model.py (FR-02).
 """
 from flask_bcrypt import Bcrypt
 from flask_login import LoginManager

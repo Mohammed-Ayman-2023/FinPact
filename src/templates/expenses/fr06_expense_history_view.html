@@ -1,4 +1,6 @@
-{# FR-06 history + FR-08 filters (VIEW). Owner: Mohammed Ayman. Edit/Delete buttons link to Jumana's FR-04/FR-05 pages #}
+{# FR-06 Expense history (VIEW). Owner: Mohammed Ayman.
+   Includes the FR-08 search and filter form (_fr08_search_filter_view.html).
+   Edit/Delete buttons link to Jumana's FR-04/FR-05 pages. #}
 {% extends "base.html" %}
 {% block title %}My expenses{% endblock %}
 {% block content %}
@@ -11,22 +13,7 @@
   </div>
 </div>
 
-<form method="get" class="card card-body shadow-sm mb-3" id="filters">
-  <div class="row g-2 align-items-end">
-    <div class="col-md-3">{{ form.q.label(class="form-label small") }}{{ form.q(class="form-control", placeholder="Search description") }}</div>
-    <div class="col-md-3">{{ form.categories.label(class="form-label small") }}{{ form.categories(class="form-select", size=4) }}</div>
-    <div class="col-6 col-md-2">{{ form.date_from.label(class="form-label small") }}{{ form.date_from(class="form-control" ~ (" is-invalid" if form.date_from.errors else "")) }}</div>
-    <div class="col-6 col-md-2">{{ form.date_to.label(class="form-label small") }}{{ form.date_to(class="form-control" ~ (" is-invalid" if form.date_to.errors else "")) }}
-      {% for e in form.date_to.errors %}<div class="invalid-feedback">{{ e }}</div>{% endfor %}</div>
-    <div class="col-6 col-md-1">{{ form.min_amount.label(class="form-label small") }}{{ form.min_amount(class="form-control", type="number", step="0.01") }}</div>
-    <div class="col-6 col-md-1">{{ form.max_amount.label(class="form-label small") }}{{ form.max_amount(class="form-control" ~ (" is-invalid" if form.max_amount.errors else ""), type="number", step="0.01") }}
-      {% for e in form.max_amount.errors %}<div class="invalid-feedback">{{ e }}</div>{% endfor %}</div>
-  </div>
-  <div class="mt-2 d-flex gap-2">
-    <button class="btn btn-outline-primary btn-sm" type="submit"><i class="bi bi-search"></i> Search</button>
-    <a class="btn btn-link btn-sm" href="{{ url_for('history.index') }}">Clear filters</a>
-  </div>
-</form>
+{% include "expenses/_fr08_search_filter_view.html" %}
 
 <p class="text-muted" id="summary">
   {% if filtering %}

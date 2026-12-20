@@ -1,5 +1,9 @@
 
-"""DashboardController (landing page after login)."""
+"""Dashboard (CONTROLLER): the landing page after login. Owner: Mohammed Ayman.
+
+It brings together FR-03 (recent expenses), FR-12 (balances), FR-16 (budget usage), FR-17 (warnings),
+FR-18 and FR-19 (charts). View: templates/dashboard/dashboard_view.html
+"""
 
 import calendar
 from datetime import date
@@ -10,7 +14,7 @@ from flask_login import current_user, login_required
 from models import balances
 from repositories import ExpenseRepository, NotificationRepository, SharedExpenseRepository
 from models.budget_monitor import BudgetMonitor
-from models.spending_analytics import by_category
+from models.spending_analytics_model import by_category
 from models.spending_trends import last_six_months
 
 
@@ -65,7 +69,7 @@ def index():
                    for period, total in last_six_months(current_user.userId, current_period)]
 
     return render_template(
-        "dashboard/index.html",
+        "dashboard/dashboard_view.html",
         chart_categories=chart_categories,
         chart_trend=chart_trend,
         month_total=month_total,

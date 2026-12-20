@@ -1,10 +1,14 @@
-"""Spending analytics page (FR-18). Owner: Mohammed Ayman."""
+"""FR-18 Spending analytics (CONTROLLER). Owner: Mohammed Ayman.
+
+Model: models/spending_analytics_model.py
+View:  templates/analytics/fr18_spending_analytics_view.html
+"""
 from datetime import date
 
 from flask import Blueprint, render_template, request
 from flask_login import current_user, login_required
 
-from models import spending_analytics
+from models import spending_analytics_model as spending_analytics
 
 analytics_bp = Blueprint("analytics", __name__, url_prefix="/analytics")
 
@@ -42,6 +46,6 @@ def index():
         date_to = date.fromordinal(nxt.toordinal() - 1)
         label = date_from.strftime("%B %Y")
     total, rows = spending_analytics.by_category(current_user.userId, date_from, date_to)
-    return render_template("analytics/index.html", rows=rows, total=total, label=label, error=error, month=month,
+    return render_template("analytics/fr18_spending_analytics_view.html", rows=rows, total=total, label=label, error=error, month=month,
                            date_from=request.args.get("from", ""), date_to=request.args.get("to", ""),
                            labels=[r["category"] for r in rows], values=[float(r["total"]) for r in rows])

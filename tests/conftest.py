@@ -11,7 +11,7 @@ from app import create_app
 from extensions import db
 from models.category import FIXED_CATEGORIES, ExpenseCategory
 from models.personal_expense import PersonalExpense
-from models.user import User
+from models.user_model import User
 
 PASSWORD = "Secret123"
 

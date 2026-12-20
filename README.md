@@ -35,7 +35,7 @@ This is the **bonus state** of the repository (branches `bonus/...`). On top of 
 | 2 Five new FRs (FR-21 – FR-25) | profile & password, CSV export, recurring expenses, settlement reminders, activity log |
 | 3 test_client suite + ≥ 80 % coverage in CI | `.github/workflows/ci.yml` (`--cov=controllers --cov=repositories --cov-fail-under=80`) |
 
-Documents: [SRS v2.0](docs/CSAI203_SRS_v2_TeamXX_202300888.pdf), [Design Document v2.0](docs/CSAI203_Design_v2_TeamXX_202300888.pdf), [Bonus Report](docs/CSAI203_BonusReport_TeamXX_202300888.pdf), [UML sources](docs/bonus/diagrams/).
+Documents: [SRS v2.0](docs/CSAI203_SRS_v2_FinPact_Final_202300888.pdf), [Design Document v2.0](docs/CSAI203_Design_v2_FinPact_Final_202300888.pdf), [Bonus Report](docs/CSAI203_BonusReport_FinPact_Final_202300888.pdf), [UML sources](docs/bonus/diagrams/).
 
 ## Every functional requirement by MVC layer
 
@@ -133,7 +133,7 @@ pytest --cov=controllers --cov=repositories --cov-fail-under=80   # the Bonus 3 
 
 - [Software Requirements Specification (Phase 2)](docs/CSAI_203_Phase2_SRS_Finpact%20_V1.pdf)
 - [Software Design Specification (Phase 3)](docs/CSAI_203_Finpact_SDS_Phase3_s.pdf)
-- [Phase 4 report](docs/CSAI203_Phase4_TeamXX_202300888.pdf)
+- [Phase 4 report](docs/CSAI203_Phase4_FinPact_Final_202300888.pdf)
 - [Final Report (Phase 5)](docs/FinalReport.pdf)
-- [SRS v2.0 (bonus)](docs/CSAI203_SRS_v2_TeamXX_202300888.pdf) · [Design Document v2.0 (bonus)](docs/CSAI203_Design_v2_TeamXX_202300888.pdf) · [Bonus Report](docs/CSAI203_BonusReport_TeamXX_202300888.pdf)
+- [SRS v2.0 (bonus)](docs/CSAI203_SRS_v2_FinPact_Final_202300888.pdf) · [Design Document v2.0 (bonus)](docs/CSAI203_Design_v2_FinPact_Final_202300888.pdf) · [Bonus Report](docs/CSAI203_BonusReport_FinPact_Final_202300888.pdf)
 - [NFR testing evidence](docs/testing/)

@@ -2,7 +2,7 @@
 from datetime import date
 from decimal import Decimal
 
-from models import spending_analytics
+from models import spending_analytics_model as spending_analytics
 
 
 def test_by_category_sorted_with_percent(app, logged_in, expense_factory):
