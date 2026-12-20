@@ -17,8 +17,23 @@ jobs:
           cache: pip
       - name: Install dependencies
         run: pip install -r requirements.txt pytest-cov
-      - name: Run unit tests with coverage
-        run: pytest -q --cov=src --cov-report=term
+      - name: Unit + test_client integration tests, coverage gate (Bonus 3)
+        # >= 80 % across controllers and repositories, or the job fails
+        # (shell: bash turns on pipefail, so "| tee" cannot hide a failure)
+        shell: bash
+        run: |
+          pytest -q --cov=controllers --cov=repositories --cov-report=term-missing \
+                 --cov-report=xml:coverage.xml --cov-fail-under=80 | tee coverage.txt
+      - name: Whole-project coverage (information)
+        run: pytest -q --cov=src --cov-report=term | tail -n 5
+      - name: Upload coverage evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: coverage-report
+          path: |
+            coverage.txt
+            coverage.xml
 
   docker:
     needs: tests
