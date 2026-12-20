@@ -162,3 +162,15 @@ def mark_all_read():
         )
 
     return redirect(url_for("notifications.index"))
+
+
+@notifications_bp.app_context_processor
+def inject_unread_count():
+    """FR-17: unread count for the navbar badge on every page."""
+    from flask_login import current_user
+
+    from models.budget_notification import BudgetNotification
+
+    if current_user.is_authenticated:
+        return {"nav_unread_count": BudgetNotification.unread_count(current_user.userId)}
+    return {"nav_unread_count": 0}
