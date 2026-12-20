@@ -1,0 +1,41 @@
+{# FR-18 Spending analytics (VIEW). Owner: Mohammed Ayman #}
+{% extends "base.html" %}{% block title %}Analytics{% endblock %}
+{% block content %}
+<h1 class="h3 mb-3">Spending by category</h1>
+<form method="get" class="card card-body shadow-sm mb-3">
+  <div class="row g-2 align-items-end">
+    <div class="col-md-3"><label class="form-label small" for="month">Month</label><input class="form-control" type="month" id="month" name="month" value="{{ month }}"></div>
+    <div class="col-md-1 text-center small text-muted pb-2">or</div>
+    <div class="col-md-3"><label class="form-label small" for="from">From</label><input class="form-control" type="date" id="from" name="from" value="{{ date_from }}"></div>
+    <div class="col-md-3"><label class="form-label small" for="to">To</label><input class="form-control" type="date" id="to" name="to" value="{{ date_to }}"></div>
+    <div class="col-md-2"><button class="btn btn-outline-primary w-100" type="submit">Show</button></div>
+  </div>
+  {% if error %}<div class="text-danger small mt-2" id="analytics-error">{{ error }}</div>{% endif %}
+</form>
+<p class="text-muted">{{ label }} · total {{ total|money }}</p>
+{% if rows %}
+<div class="row g-3">
+  <div class="col-lg-5"><div class="card shadow-sm"><div class="card-body"><div style="position:relative;height:300px"><canvas id="categoryChart"></canvas></div></div></div></div>
+  <div class="col-lg-7"><div class="card shadow-sm"><div class="table-responsive">
+    <table class="table mb-0" id="analytics-table">
+      <thead class="table-light"><tr><th>Category</th><th class="text-end">Total</th><th class="text-end">% of total</th><th class="text-end">Expenses</th></tr></thead>
+      <tbody>{% for r in rows %}<tr><td>{{ r.category }}</td><td class="text-end">{{ r.total|money }}</td><td class="text-end">{{ r.percent }}%</td><td class="text-end">{{ r.count }}</td></tr>{% endfor %}</tbody>
+      <tfoot><tr class="fw-semibold"><td>Total</td><td class="text-end">{{ total|money }}</td><td class="text-end">100%</td><td class="text-end">{{ rows|sum(attribute='count') }}</td></tr></tfoot>
+    </table></div></div></div>
+</div>
+{% else %}
+<div class="card shadow-sm text-center py-5"><p class="fs-5 mb-0">No expenses in this period</p></div>
+{% endif %}
+{% endblock %}
+{% block scripts %}
+{% if rows %}
+<script src="{{ url_for('static', filename='vendor/chartjs/chart.umd.min.js') }}"></script>
+<script>
+new Chart(document.getElementById("categoryChart"), {
+  type: "doughnut",
+  data: { labels: {{ labels|tojson }}, datasets: [{ data: {{ values|tojson }} }] },
+  options: { maintainAspectRatio: false, plugins: { legend: { position: "bottom" } } }
+});
+</script>
+{% endif %}
+{% endblock %}
