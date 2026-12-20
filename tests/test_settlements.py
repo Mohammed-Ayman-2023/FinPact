@@ -7,7 +7,7 @@ import pytest
 from extensions import db
 from models import balances
 from models.settlement import Settlement, SettlementError, decide_settlement, record_settlement
-from models.shared_expense import SharedExpense
+from models.shared_expense_model import SharedExpense
 
 D = Decimal
 

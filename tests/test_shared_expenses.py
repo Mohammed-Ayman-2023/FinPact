@@ -7,7 +7,7 @@ import pytest
 from extensions import db
 from models.payment import PaymentRecord
 from models.settlement import Settlement
-from models.shared_expense import SharedExpense, SharedExpenseError, SharedExpenseParticipant
+from models.shared_expense_model import SharedExpense, SharedExpenseError, SharedExpenseParticipant
 
 
 def count(model):

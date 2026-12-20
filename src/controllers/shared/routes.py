@@ -10,7 +10,7 @@ from controllers.access_guard import get_member_or_404
 from forms.shared_expense_forms import PaymentForm, SettlementForm, SharedExpenseForm
 from models import balances
 from models.settlement import Settlement, SettlementError, decide_settlement, max_settlement, record_settlement
-from models.shared_expense import SharedExpense, SharedExpenseError
+from models.shared_expense_model import SharedExpense, SharedExpenseError
 from patterns.split_strategy import get_split_strategy
 from models.payment_reminder import REMINDER_COOLDOWN, ReminderError, send_reminder
 from repositories import (ActivityRepository, ReminderRepository, SettlementRepository, SharedExpenseRepository,
