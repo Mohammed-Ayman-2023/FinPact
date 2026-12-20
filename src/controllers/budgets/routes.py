@@ -1,58 +1,16 @@
-
-"""Budget routes (FR-14, FR-15, FR-16)."""
-
+"""Budget routes (FR-15, FR-16). Owner: Jumana Mostafa Kamel."""
 from datetime import date
 from decimal import Decimal
 
-from flask import (
-    Blueprint,
-    render_template,
-    redirect,
-    url_for,
-    flash,
-    abort,
-    request
-)
-from flask_login import login_required, current_user
+from flask import abort, flash, redirect, render_template, request, url_for
+from flask_login import current_user, login_required
 from sqlalchemy.exc import SQLAlchemyError
 
-from repositories import BudgetRepository, LimitRepository
-
-from models.budget_model import Budget
+from controllers.budgets.budgets_blueprint import budget_repo, budgets_bp, get_current_period, get_owned_budget, limit_repo
+from forms.budget_forms import LimitForm
 from models.budget_monitor import BudgetMonitor
-from models.category_budget_limit import CategoryBudgetLimit
 from models.budget_warnings import check_thresholds
-
-from forms.budget_forms import BudgetForm, LimitForm
-
-
-budget_repo = BudgetRepository()
-limit_repo = LimitRepository()
-
-budgets_bp = Blueprint(
-    "budgets",
-    __name__,
-    url_prefix="/budgets"
-)
-
-
-def get_current_period():
-    """Return the current month in YYYY-MM format."""
-    return date.today().strftime("%Y-%m")
-
-
-def get_owned_budget(period):
-    """Return a budget only if it belongs to the current user."""
-
-    budget = budget_repo.for_user_period(
-        current_user.userId,
-        period
-    )
-
-    if budget is None:
-        abort(404)
-
-    return budget
+from models.category_budget_limit import CategoryBudgetLimit
 
 
 # FR-16: Display budget usage
@@ -91,104 +49,6 @@ def index():
         "budgets/index.html",
         usage=usage,
         period=period
-    )
-
-
-# FR-14: Set or update monthly budget
-@budgets_bp.route("/set", methods=["GET", "POST"])
-@login_required
-def set_budget():
-
-    form = BudgetForm()
-
-    if not form.is_submitted():
-        form.period.data = get_current_period()
-
-    if form.validate_on_submit():
-
-        period = form.period.data
-        total_amount = form.totalAmount.data
-
-        try:
-            budget = budget_repo.for_user_period(
-                current_user.userId,
-                period
-            )
-
-            # Check whether the user already has a budget.
-            if budget is not None:
-
-                if form.confirm_update.data != "yes":
-                    return render_template(
-                        "budgets/fr14_monthly_budget_view.html",
-                        form=form,
-                        existing_budget=budget,
-                        confirm_update=True
-                    )
-
-            # Create a new budget or update the existing one.
-            if budget is None:
-                budget = Budget(
-                    userId=current_user.userId,
-                    period=period,
-                    totalAmount=total_amount
-                )
-
-                budget_repo.add(budget)
-
-            else:
-                budget.totalAmount = total_amount
-
-            # Ensure category limits do not exceed the new budget.
-            limits_total = budget.limits_total()
-
-            if total_amount < limits_total:
-                budget_repo.rollback()
-
-                flash(
-                    f"Monthly budget cannot be lower than the "
-                    f"total category limits (EGP {limits_total:.2f}).",
-                    "danger"
-                )
-
-                return render_template(
-                    "budgets/fr14_monthly_budget_view.html",
-                    form=form
-                )
-
-            # Generate warnings within the same transaction.
-            budget_repo.flush()
-
-            notifications = check_thresholds(
-                current_user.userId,
-                period
-            )
-
-            budget_repo.commit()
-
-            flash("Budget saved successfully!", "success")
-
-            for notification in notifications:
-                flash(notification.message, "warning")
-
-            return redirect(
-                url_for(
-                    "budgets.index",
-                    period=period
-                )
-            )
-
-        except (SQLAlchemyError, ValueError):
-            budget_repo.rollback()
-
-            flash(
-                "An error occurred while saving the budget.",
-                "danger"
-            )
-
-    return render_template(
-        "budgets/fr14_monthly_budget_view.html",
-        form=form
     )
 
 
