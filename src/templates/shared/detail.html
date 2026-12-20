@@ -110,6 +110,28 @@
       {% else %}<p class="text-muted mb-0">No settlements yet.</p>{% endif %}
     </div></div>
 
+    {% if debtors %}
+    <div class="card shadow-sm mb-3" id="reminders"><div class="card-body">
+      <h2 class="h6">Remind people who owe you</h2>
+      <p class="small text-muted">They get an in-app reminder on their Notifications page. One reminder per person every 24 hours.</p>
+      <table class="table table-sm align-middle mb-0">
+        {% for d in debtors %}
+        <tr>
+          <td>{{ d.name }}</td><td class="text-end">{{ d.owes|money }}</td>
+          <td class="text-end">
+            {% if d.can_remind %}
+            <form method="post" class="d-inline" action="{{ url_for('shared_expenses.remind', shared_id=bill.sharedExpenseId, user_id=d.userId) }}">
+              <input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button class="btn btn-sm btn-outline-primary" type="submit">Send reminder</button></form>
+            {% else %}
+            <span class="small text-muted">Reminded {{ d.last_sent.strftime('%d %b %H:%M') }}</span>
+            {% endif %}
+          </td>
+        </tr>
+        {% endfor %}
+      </table>
+    </div></div>
+    {% endif %}
+
     <div class="card shadow-sm"><div class="card-body">
       <h2 class="h6">Payments</h2>
       {% if bill.payments %}
@@ -119,6 +141,18 @@
         {% endfor %}
       </table>
       {% else %}<p class="text-muted mb-0">No payments yet.</p>{% endif %}
+    </div></div>
+
+    <div class="card shadow-sm mt-3" id="activity"><div class="card-body">
+      <h2 class="h6">Activity</h2>
+      {% if activity %}
+      <ul class="list-unstyled small mb-0">
+        {% for a in activity %}
+        <li class="py-1 border-bottom"><span class="text-muted">{{ a.createdAt.strftime('%d %b %Y %H:%M') }}</span>
+          &middot; <strong>{{ a.user.name }}</strong> {{ a.label }}{% if a.detail %}: {{ a.detail }}{% endif %}</li>
+        {% endfor %}
+      </ul>
+      {% else %}<p class="text-muted mb-0">No activity yet.</p>{% endif %}
     </div></div>
   </div>
 </div>
