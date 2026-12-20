@@ -2,11 +2,7 @@
 from datetime import date
 from decimal import Decimal
 
-from sqlalchemy import func
-
-from extensions import db
-from models.category import ExpenseCategory
-from models.personal_expense import PersonalExpense
+from repositories.expense_repository import ExpenseRepository
 
 ZERO = Decimal("0.00")
 
@@ -27,13 +23,8 @@ def shift_month(period, months):
 
 def totals_by_category(user_id, period):
     first, last = month_bounds(period)
-    rows = db.session.execute(
-        db.select(ExpenseCategory.name, func.sum(PersonalExpense.amount))
-        .join(ExpenseCategory, ExpenseCategory.categoryId == PersonalExpense.categoryId)
-        .where(PersonalExpense.userId == user_id, PersonalExpense.date >= first, PersonalExpense.date <= last)
-        .group_by(ExpenseCategory.name)
-    ).all()
-    return {name: Decimal(str(total)).quantize(Decimal("0.01")) for name, total in rows}
+    rows = ExpenseRepository().totals_by_category(user_id, first, last)
+    return {name: total for name, total, _count in rows}
 
 
 def change_percent(a, b):
