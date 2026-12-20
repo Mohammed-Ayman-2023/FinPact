@@ -31,6 +31,7 @@ CREATE TABLE users (
     name VARCHAR(50) NOT NULL,
     email VARCHAR(100) NOT NULL,
     passwordHash VARCHAR(255) NOT NULL,
+    passwordChangedAt DATETIME NULL,            -- FR-21 (bonus): older sessions are ended
 
     CONSTRAINT uq_users_email UNIQUE (email)
 ) ENGINE=InnoDB;
