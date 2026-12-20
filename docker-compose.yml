@@ -18,7 +18,8 @@ services:
   web:
     build: .
     environment:
-      SECRET_KEY: change-me
+      FLASK_CONFIG: production
+      SECRET_KEY: ${SECRET_KEY:-local-docker-secret-change-me}
       SQLALCHEMY_DATABASE_URI: mysql+pymysql://finpact:finpact_pw@db:3306/finpact
     ports:
       - "5000:5000"

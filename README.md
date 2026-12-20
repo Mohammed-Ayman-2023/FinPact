@@ -66,8 +66,8 @@ venv\Scripts\activate                 # macOS / Linux: source venv/bin/activate
 pip install -r requirements.txt
 copy .env.example .env                # macOS / Linux: cp .env.example .env  (set your MySQL user/password)
 cd src
-flask --app app init-db               # creates the database, tables and demo data
-flask --app app run --cert=adhoc      # https://127.0.0.1:5000
+flask --app "app:create_app('development')" init-db             # database, tables and demo data
+flask --app "app:create_app('development')" run --cert=adhoc    # https://127.0.0.1:5000
 ```
 
 Demo accounts (password `FinPactDemo1`): `mohammed@finpact.com`, `jumana@finpact.com`, `haneen@finpact.com`.

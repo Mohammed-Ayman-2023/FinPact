@@ -15,7 +15,7 @@ from models.shared_expense import SharedExpense
 from models.user import User
 
 random.seed(203)
-app = create_app()
+app = create_app("development")
 with app.app_context():
     main_user = User.find_by_email("mohammed@finpact.com")
     users = [main_user]

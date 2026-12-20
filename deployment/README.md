@@ -62,7 +62,7 @@ Either let Flask run the SQL files:
 
 ```bash
 cd src
-flask --app app init-db               # schema.sql + seed.sql
+flask --app "app:create_app('development')" init-db               # schema.sql + seed.sql
 ```
 
 or use the script in this folder (needs the `mysql` command):
@@ -74,7 +74,7 @@ or use the script in this folder (needs the `mysql` command):
 
 ```bash
 cd src
-flask --app app run --cert=adhoc
+flask --app "app:create_app('development')" run --cert=adhoc
 ```
 
 Open **https://127.0.0.1:5000**. The browser warns about the certificate because it is self-signed; choose
@@ -94,7 +94,7 @@ The tests use an in-memory SQLite database, so they do not touch your MySQL data
 |---|---|
 | `Access denied for user 'finpact'@'localhost'` | The user or password in `.env` does not match step 2. |
 | `Can't connect to MySQL server on 'localhost'` | Start the MySQL service. |
-| `Unknown database 'finpact'` | Run `flask --app app init-db`. |
+| `Unknown database 'finpact'` | Run `flask --app "app:create_app('development')" init-db`. |
 | `Using ad-hoc certificates requires the cryptography library` | `pip install -r requirements.txt` inside the venv. |
 | You log in but are sent back to the login page | You opened `http://` instead of `https://`. Use HTTPS, or set `SESSION_COOKIE_SECURE=false`. |
 | `Error: Could not locate a Flask application` | Run the command from inside `src/`. |
