@@ -1,8 +1,10 @@
-"""Shared-expense activity log (FR-25). Owner: Haneen
+"""Shared-expense activity log (FR-25, bonus). Owner: Haneen
 
 Every change to a shared expense adds one row here, in the SAME transaction as the change itself (NFR-04):
 log() only adds the row to the session, and the calling method commits or rolls back both together.
 """
+from datetime import datetime
+
 from extensions import db
 
 DETAIL_MAX = 200
@@ -29,9 +31,13 @@ class SharedActivity(db.Model):
     userId = db.Column(db.Integer, db.ForeignKey("users.userId"), nullable=False, index=True)
     action = db.Column(db.Enum(*ACTION_LABELS, name="shared_activity_action"), nullable=False)
     detail = db.Column(db.String(DETAIL_MAX), nullable=True)
-    createdAt = db.Column(db.DateTime, nullable=False, server_default=db.func.now())
+    createdAt = db.Column(db.DateTime, nullable=False, default=datetime.now, server_default=db.func.now())
 
     user = db.relationship("User")
+
+    @property
+    def label(self):
+        return ACTION_LABELS.get(self.action, self.action)
 
     @classmethod
     def for_bill(cls, shared_expense_id, limit=50):
