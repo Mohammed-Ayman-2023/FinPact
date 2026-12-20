@@ -20,7 +20,7 @@ def login():
         if user is None or not user.check_password(form.password.data):
             # Same message for a wrong email or a wrong password (NFR-02).
             flash("Invalid email or password", "danger")
-            return render_template("auth/login.html", form=form), 401
+            return render_template("auth/fr02_login_view.html", form=form), 401
         # New session id on login, so an id from before login cannot be reused.
         session["login_pending"] = True                     # regenerate() only acts on a non-empty session
         current_app.session_interface.regenerate(session)  # old id deleted on the server, new id issued
@@ -29,7 +29,7 @@ def login():
         session[STAMP_KEY] = user.session_stamp  # FR-21: ties this session to the current password
         session.permanent = True  # expires after PERMANENT_SESSION_LIFETIME of inactivity (30 min)
         return redirect(url_for("dashboard.index"))
-    return render_template("auth/login.html", form=form)
+    return render_template("auth/fr02_login_view.html", form=form)
 
 
 @auth_bp.route("/logout", methods=["POST"])
