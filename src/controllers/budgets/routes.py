@@ -41,7 +41,7 @@ def index():
     )
 
     return render_template(
-        "budgets/index.html",
+        "budgets/fr16_budget_usage_view.html",
         usage=usage,
         period=period
     )
