@@ -1,7 +1,8 @@
 """User account (FR-01, FR-02). Owner: Mohammed Ayman."""
 from flask_login import UserMixin
 
-from extensions import bcrypt, db, login_manager
+from extensions import db, login_manager
+from patterns.password_hasher import get_password_hasher
 
 
 class User(db.Model, UserMixin):
@@ -18,10 +19,10 @@ class User(db.Model, UserMixin):
 
     def set_password(self, password):
         """Store only a salted bcrypt hash, never the password (NFR-02)."""
-        self.passwordHash = bcrypt.generate_password_hash(password).decode("utf-8")
+        self.passwordHash = get_password_hasher().hash(password)
 
     def check_password(self, password):
-        return bcrypt.check_password_hash(self.passwordHash, password)
+        return get_password_hasher().verify(self.passwordHash, password)
 
     @staticmethod
     def normalize_email(email):
