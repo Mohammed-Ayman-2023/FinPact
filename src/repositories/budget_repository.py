@@ -1,7 +1,7 @@
 """Budgets and category limits (FR-14, FR-15, FR-16). Owner: Jumana Mostafa Kamel."""
 from extensions import db
 from models.budget_model import Budget
-from models.category_budget_limit import CategoryBudgetLimit
+from models.category_budget_limit_model import CategoryBudgetLimit
 from repositories.base import SqlAlchemyRepository
 
 

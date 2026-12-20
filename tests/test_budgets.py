@@ -6,7 +6,7 @@ import pytest
 
 from extensions import db
 from models.budget_model import Budget
-from models.category_budget_limit import CategoryBudgetLimit
+from models.category_budget_limit_model import CategoryBudgetLimit
 
 
 def make_budget(user, total="1000.00", period=None):

@@ -10,7 +10,7 @@ from controllers.budgets.budgets_blueprint import budget_repo, budgets_bp, get_c
 from forms.budget_forms import LimitForm
 from models.budget_monitor import BudgetMonitor
 from models.budget_warnings import check_thresholds
-from models.category_budget_limit import CategoryBudgetLimit
+from models.category_budget_limit_model import CategoryBudgetLimit
 
 
 # FR-16: Display budget usage

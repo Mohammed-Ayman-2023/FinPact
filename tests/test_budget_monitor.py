@@ -6,7 +6,7 @@ import pytest
 
 from extensions import db
 from models.budget_model import Budget
-from models.category_budget_limit import CategoryBudgetLimit
+from models.category_budget_limit_model import CategoryBudgetLimit
 from models.budget_monitor import BudgetMonitor
 
 
