@@ -24,11 +24,17 @@ class Settlement(db.Model):
 
     payer = db.relationship("User", foreign_keys=[payerId])
     receiver = db.relationship("User", foreign_keys=[receiverId])
+    sharedExpense = db.relationship("SharedExpense", viewonly=True)
 
 
 # ----------------------------------------------------------------- FR-20 rules
 class SettlementError(ValueError):
     """A settlement rule was broken; the message is shown to the user."""
+
+
+def _name(expense, user_id):
+    user = next((p.user for p in expense.participants if p.userId == user_id), None)
+    return user.name if user else f"user #{user_id}"
 
 
 def _pending_total(expense, user_id, field):
@@ -67,6 +73,8 @@ def record_settlement(expense, payer_id, receiver_id, amount):
         settlement = Settlement(amount=amount, status="Pending", sharedExpenseId=expense.sharedExpenseId,
                                 payerId=payer_id, receiverId=receiver_id, settlementDate=datetime.now())
         db.session.add(settlement)
+        from models.shared_activity import log as log_activity
+        log_activity(expense, payer_id, "settlement_recorded", f"{amount:,.2f} EGP to {_name(expense, receiver_id)}")
         db.session.commit()
         return settlement
     except Exception:
@@ -82,6 +90,9 @@ def decide_settlement(settlement, user_id, accept):
         raise SettlementError("This settlement has already been decided.")
     try:
         settlement.status = "Confirmed" if accept else "Rejected"
+        from models.shared_activity import log as log_activity
+        log_activity(settlement.sharedExpense, user_id, "settlement_confirmed" if accept else "settlement_rejected",
+                     f"{settlement.amount:,.2f} EGP from {_name(settlement.sharedExpense, settlement.payerId)}")
         db.session.commit()
     except Exception:
         db.session.rollback()

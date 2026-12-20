@@ -12,6 +12,8 @@ USE finpact;
 -- Drop existing tables in child-to-parent order
 SET FOREIGN_KEY_CHECKS = 0;
 
+DROP TABLE IF EXISTS shared_activity_log;
+DROP TABLE IF EXISTS payment_reminders;
 DROP TABLE IF EXISTS recurring_expenses;
 DROP TABLE IF EXISTS settlements;
 DROP TABLE IF EXISTS payment_records;
@@ -252,5 +254,41 @@ CREATE TABLE recurring_expenses (
     INDEX idx_recurring_user (userId),
     CONSTRAINT fk_recurring_category FOREIGN KEY (categoryId) REFERENCES expense_categories(categoryId),
     CONSTRAINT fk_recurring_user FOREIGN KEY (userId) REFERENCES users(userId) ON DELETE CASCADE
+) ENGINE=InnoDB;
+
+-- 12. Settlement reminders (FR-24)
+CREATE TABLE payment_reminders (
+    reminderId INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+    sharedExpenseId INT UNSIGNED NOT NULL,
+    fromUserId INT UNSIGNED NOT NULL,
+    toUserId INT UNSIGNED NOT NULL,
+    amount DECIMAL(12,2) NOT NULL,
+    createdAt DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    isRead BOOLEAN NOT NULL DEFAULT FALSE,
+
+    CONSTRAINT chk_reminder_different_users CHECK (fromUserId <> toUserId),
+    INDEX idx_reminder_pair (sharedExpenseId, toUserId, createdAt),
+    INDEX idx_reminder_to (toUserId),
+    CONSTRAINT fk_reminder_expense FOREIGN KEY (sharedExpenseId)
+        REFERENCES shared_expenses(sharedExpenseId) ON DELETE CASCADE,
+    CONSTRAINT fk_reminder_from FOREIGN KEY (fromUserId) REFERENCES users(userId),
+    CONSTRAINT fk_reminder_to FOREIGN KEY (toUserId) REFERENCES users(userId)
+) ENGINE=InnoDB;
+
+-- 13. Shared-expense activity log (FR-25)
+CREATE TABLE shared_activity_log (
+    activityId INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+    sharedExpenseId INT UNSIGNED NOT NULL,
+    userId INT UNSIGNED NOT NULL,
+    action ENUM('created', 'edited', 'participant_added', 'participant_removed', 'payment_recorded',
+                'settlement_recorded', 'settlement_confirmed', 'settlement_rejected', 'reminder_sent') NOT NULL,
+    detail VARCHAR(200) NULL,
+    createdAt DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+
+    INDEX idx_activity_expense_created (sharedExpenseId, createdAt),
+    INDEX idx_activity_user (userId),
+    CONSTRAINT fk_activity_expense FOREIGN KEY (sharedExpenseId)
+        REFERENCES shared_expenses(sharedExpenseId) ON DELETE CASCADE,
+    CONSTRAINT fk_activity_user FOREIGN KEY (userId) REFERENCES users(userId)
 ) ENGINE=InnoDB;
 

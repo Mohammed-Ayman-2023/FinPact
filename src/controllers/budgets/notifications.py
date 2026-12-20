@@ -13,10 +13,11 @@ from flask_login import login_required, current_user
 from flask_wtf import FlaskForm
 from sqlalchemy.exc import SQLAlchemyError
 
-from repositories import NotificationRepository
+from repositories import NotificationRepository, ReminderRepository
 
 
 notification_repo = NotificationRepository()
+reminder_repo = ReminderRepository()  # FR-24: payment reminders are shown here too
 
 notifications_bp = Blueprint(
     "notifications",
@@ -50,17 +51,19 @@ def get_user_notification(notification_id):
 def index():
 
     notifications = notification_repo.list_for_user(current_user.userId)
+    reminders = reminder_repo.list_for_user(current_user.userId)
 
     form = NotificationActionForm()
 
     unread_count = sum(
         1 for notification in notifications
         if not notification.isRead
-    )
+    ) + sum(1 for reminder in reminders if not reminder.isRead)
 
     return render_template(
         "notifications/index.html",
         notifications=notifications,
+        reminders=reminders,
         unread_count=unread_count,
         form=form
     )
@@ -120,6 +123,9 @@ def mark_all_read():
         for notification in notifications:
             notification.isRead = True
 
+        for reminder in reminder_repo.unread_for_user(current_user.userId):
+            reminder.isRead = True
+
         notification_repo.commit()
 
         flash("All notifications marked as read.", "success")
@@ -140,5 +146,27 @@ def inject_unread_count():
     from flask_login import current_user
 
     if current_user.is_authenticated:
-        return {"nav_unread_count": notification_repo.unread_count(current_user.userId)}
+        return {"nav_unread_count": notification_repo.unread_count(current_user.userId)
+                + reminder_repo.unread_count(current_user.userId)}
     return {"nav_unread_count": 0}
+
+
+# FR-24 (bonus): mark one payment reminder as read
+@notifications_bp.route("/reminders/<int:reminder_id>/read", methods=["POST"])
+@login_required
+def mark_reminder_read(reminder_id):
+    if not NotificationActionForm().validate_on_submit():
+        abort(400)
+    reminder = reminder_repo.get(reminder_id)
+    if reminder is None:
+        abort(404)
+    if reminder.toUserId != current_user.userId:
+        abort(403)
+    try:
+        reminder.isRead = True
+        reminder_repo.commit()
+        flash("Reminder marked as read.", "success")
+    except SQLAlchemyError:
+        reminder_repo.rollback()
+        flash("An error occurred while updating the reminder.", "danger")
+    return redirect(url_for("notifications.index"))

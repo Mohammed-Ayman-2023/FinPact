@@ -11,6 +11,7 @@ from extensions import db
 from models.payment import PaymentRecord
 from models.settlement import Settlement
 from models.split import CENT, to_money
+from models.shared_activity import log as log_activity
 from patterns.split_strategy import SplitError, get_split_strategy
 
 MIN_PARTICIPANTS = 2
@@ -118,6 +119,7 @@ class SharedExpense(db.Model):
             if payer_id:
                 db.session.add(PaymentRecord(amount=total, paymentDate=date, description="Paid in full",
                                              sharedExpenseId=expense.sharedExpenseId, payerId=payer_id))
+            log_activity(expense, creator_id, "created", f"{expense.title} · {total:,.2f} EGP · {len(user_ids)} people")
             db.session.commit()
             return expense
         except Exception:
@@ -139,6 +141,7 @@ class SharedExpense(db.Model):
             self.description = (description or "").strip() or None
             for p in self.participants:
                 p.shareAmount = shares[p.userId]
+            log_activity(self, editor_id, "edited", f"{self.title} · {total:,.2f} EGP · {split_mode} split")
             db.session.commit()
         except Exception:
             db.session.rollback()
@@ -161,6 +164,7 @@ class SharedExpense(db.Model):
             self.participants.append(SharedExpenseParticipant(userId=user.userId, shareAmount=CENT))
             db.session.flush()
             self._resplit_equally(new_ids)
+            log_activity(self, editor_id, "participant_added", user.name)
             db.session.commit()
         except Exception:
             db.session.rollback()
@@ -179,9 +183,11 @@ class SharedExpense(db.Model):
         self._check_participants(new_ids)  # re-checks the minimum of 2
         try:
             participant = next(p for p in self.participants if p.userId == user_id)
+            removed_name = participant.user.name if participant.user else f"user #{user_id}"
             self.participants.remove(participant)
             db.session.flush()
             self._resplit_equally(new_ids)
+            log_activity(self, editor_id, "participant_removed", removed_name)
             db.session.commit()
         except Exception:
             db.session.rollback()
@@ -203,6 +209,9 @@ class SharedExpense(db.Model):
                                     description=(description or "").strip() or None,
                                     sharedExpenseId=self.sharedExpenseId, payerId=payer_id)
             db.session.add(payment)
+            payer = next((p.user for p in self.participants if p.userId == payer_id), None)
+            log_activity(self, recorder_id, "payment_recorded",
+                         f"{payer.name if payer else 'A participant'} paid {amount:,.2f} EGP")
             db.session.commit()
             db.session.refresh(self)
             return payment
