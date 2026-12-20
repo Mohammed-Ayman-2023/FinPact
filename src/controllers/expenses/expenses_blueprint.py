@@ -9,7 +9,7 @@ Routes live in one controller file per functional requirement:
 from flask import Blueprint, abort, flash
 from flask_login import current_user
 
-from models.budget_warnings import check_thresholds
+from models.budget_warnings_model import check_thresholds
 from repositories import ExpenseRepository
 
 

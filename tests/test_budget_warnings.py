@@ -4,9 +4,9 @@ from decimal import Decimal
 
 from extensions import db
 from models.budget_model import Budget
-from models.budget_notification import BudgetNotification
+from models.budget_notification_model import BudgetNotification
 from models.category_budget_limit_model import CategoryBudgetLimit
-from models.budget_warnings import check_thresholds
+from models.budget_warnings_model import check_thresholds
 
 
 def make_budget(user, total="100.00", period="2026-11"):

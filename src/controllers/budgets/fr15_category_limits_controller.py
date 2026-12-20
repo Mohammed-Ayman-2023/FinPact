@@ -12,7 +12,7 @@ from sqlalchemy.exc import SQLAlchemyError
 
 from controllers.budgets.budgets_blueprint import budget_repo, budgets_bp, get_current_period, get_owned_budget, limit_repo
 from forms.budget_forms import LimitForm
-from models.budget_warnings import check_thresholds
+from models.budget_warnings_model import check_thresholds
 from models.category_budget_limit_model import CategoryBudgetLimit
 
 

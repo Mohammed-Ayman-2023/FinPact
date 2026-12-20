@@ -11,7 +11,7 @@ from sqlalchemy.exc import SQLAlchemyError
 from controllers.budgets.budgets_blueprint import budget_repo, budgets_bp, get_current_period
 from forms.budget_forms import BudgetForm
 from models.budget_model import Budget
-from models.budget_warnings import check_thresholds
+from models.budget_warnings_model import check_thresholds
 
 
 # FR-14: Set or update monthly budget

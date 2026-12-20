@@ -7,7 +7,7 @@ from sqlalchemy import select
 
 from extensions import db
 from models.budget_monitor_model import BudgetMonitor
-from models.budget_notification import BudgetNotification
+from models.budget_notification_model import BudgetNotification
 
 
 def check_thresholds(user_id, period):

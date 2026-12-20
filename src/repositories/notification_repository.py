@@ -1,7 +1,7 @@
 """Budget warnings (FR-17). Owner: Jumana Mostafa Kamel."""
 from extensions import db
 from models.budget_model import Budget
-from models.budget_notification import BudgetNotification
+from models.budget_notification_model import BudgetNotification
 from repositories.base import SqlAlchemyRepository
 
 
