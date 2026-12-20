@@ -7,3 +7,6 @@ __pycache__/
 flask_session/
 instance/
 .DS_Store
+.coverage
+coverage.xml
+coverage.txt

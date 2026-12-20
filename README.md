@@ -1,41 +1,45 @@
 # FinPact — Shared Expense and Budget Tracker
 
-CSAI 203 Introduction to Software Engineering · Zewail City of Science and Technology · Dr. Mohamed Sami Rakha
+CSAI 203 Introduction to Software Engineering · Zewail City of Science and Technology · Dr. Mohamed Sami Rakha · Fall 2026
 
 ![CI](https://github.com/Mohammed-Ayman-2023/FinPact/actions/workflows/ci.yml/badge.svg)
 
 ## Team
 
-| Member | ID | Phase 5 branch | Requirements |
+| Member | ID | Functional requirements | Also |
 |---|---|---|---|
-| Mohammed Ayman Elboghdadi (representative) | 202300888 | `mohammed/phase5-analytics-devops` | FR-01, FR-02, FR-06, FR-08, FR-18 · Docker, CI, NFR-01, NFR-02 |
-| Jumana Mostafa Kamel | 202400369 | `jumana/phase5-budgets` | FR-03, FR-04, FR-05, FR-07, FR-14, FR-15, FR-16, FR-17 · NFR-03 |
-| Haneen Abd El-Karim Mohamed | 202401620 | `haneen/phase5-settlements-notifications` | FR-09, FR-10, FR-11, FR-12, FR-13, FR-19, FR-20 · NFR-04, NFR-05 |
+| Mohammed Ayman Elboghdadi (representative) | 202300888 | FR-01, FR-02, FR-06, FR-08, FR-18, FR-21 | Dashboard, Docker, CI, NFR-01, NFR-02, Bonus 1B, 1D Adapter, 3 |
+| Jumana Mostafa Kamel | 202400369 | FR-03, FR-04, FR-05, FR-07, FR-14, FR-15, FR-16, FR-17, FR-22, FR-23 | NFR-03, Bonus 1A |
+| Haneen Abd El-Karim Mohamed | 202401620 | FR-09, FR-10, FR-11, FR-12, FR-13, FR-19, FR-20, FR-24, FR-25 | NFR-04, NFR-05, Bonus 1D Strategy |
+
+Bonus 1C (repository layer) was split by domain between all three members.
 
 ## Description
 
 FinPact helps students track their personal spending and split shared bills (rent, trips, dinners) fairly. Users can:
-- Record, search and filter their own expenses.
+- Record, search, filter and export their own expenses, and add recurring monthly expenses.
 - Set a monthly budget with category limits, and get warnings at 80% and 100%.
 - See spending analytics and month-to-month trends.
-- Create shared expenses, split them equally or with custom amounts, record payments and settlements, and see who owes whom.
+- Create shared expenses, split them equally or with custom amounts, record payments and settlements, remind people who owe them, and see who owes whom and the activity of each bill.
 
 Built with **Python 3.12, Flask 3, MySQL 8, SQLAlchemy, Jinja2, Bootstrap 5 and Chart.js**, following the **MVC** pattern from our SDS.
 
-## Status — Bonus (SRS v2.0)
+## Requirements status
 
-This is the **bonus state** of the repository (branches `bonus/...`). On top of the Phase 5 delivery it adds:
-
-| Bonus item | Where in the code |
-|---|---|
-| 1A Blueprints in domain sub-packages | `src/controllers/{auth,expenses,shared,budgets,insights}/` + `register_blueprints()` |
-| 1B Application factory `create_app(config_name)` | `src/app.py`, `src/config.py` (Development / Testing / Production), `src/wsgi.py` |
-| 1C Repository layer | `src/repositories/` — controllers never import `db` (checked by `tests/test_architecture.py`) |
-| 1D Strategy + Adapter | `src/patterns/split_strategy.py` (bill splitting), `src/patterns/password_hasher.py` (Flask-Bcrypt) |
-| 2 Five new FRs (FR-21 – FR-25) | profile & password, CSV export, recurring expenses, settlement reminders, activity log |
-| 3 test_client suite + ≥ 80 % coverage in CI | `.github/workflows/ci.yml` (`--cov=controllers --cov=repositories --cov-fail-under=80`) |
-
-Documents: [SRS v2.0](docs/CSAI203_SRS_v2_FinPact_Final_202300888.pdf), [Design Document v2.0](docs/CSAI203_Design_v2_FinPact_Final_202300888.pdf), [Bonus Report](docs/CSAI203_BonusReport_FinPact_Final_202300888.pdf), [UML sources](docs/bonus/diagrams/).
+| Phase / item | Status | Evidence |
+|---|---|---|
+| Phase 4: prototype, MVC, traceability report, member branches + PRs | Done | [Phase 4 report](docs/CSAI203_Phase4_FinPact_Final_202300888.pdf) |
+| Phase 5: FR-01 to FR-20 (100% of SRS v1) | Done | table below, [Final Report](docs/FinalReport.pdf) |
+| Phase 5: NFR-01 to NFR-05 verified | Done (NFR-03 user sessions still to run) | [docs/testing/](docs/testing/) |
+| Phase 5: Dockerfile + docker-compose | Done | `Dockerfile`, `docker-compose.yml` |
+| Phase 5: ≥ 12 unit tests + fixtures | 218 tests in 23 files, 91% coverage of `src/` | `tests/`, `tests/conftest.py` |
+| Phase 5: GitHub Actions on every push and PR (tests, Docker build + check) | Done | `.github/workflows/ci.yml` |
+| Bonus 1A Blueprints in domain sub-packages | Done | `src/controllers/{auth,expenses,shared,budgets,insights}/`, `register_blueprints()` |
+| Bonus 1B Application factory `create_app(config_name)` | Done | `src/app.py`, `src/config.py` (Development / Testing / Production), `src/wsgi.py` |
+| Bonus 1C Repository layer | Done | `src/repositories/`; `tests/test_architecture.py` fails if a controller touches the database |
+| Bonus 1D Strategy + Adapter | Done | `src/patterns/split_strategy.py`, `src/patterns/password_hasher.py` |
+| Bonus 2 Five new FRs (FR-21 to FR-25), SRS v2.0, Design v2.0 | Done | [SRS v2.0](docs/CSAI203_SRS_v2_FinPact_Final_202300888.pdf), [Design v2.0](docs/CSAI203_Design_v2_FinPact_Final_202300888.pdf), 27 new tests |
+| Bonus 3 `app.test_client()` suite + ≥ 80% coverage in CI | 91% of controllers + repositories | `ci.yml`: `--cov=controllers --cov=repositories --cov-fail-under=80`, [Bonus Report](docs/CSAI203_BonusReport_FinPact_Final_202300888.pdf) |
 
 ## Every functional requirement by MVC layer
 
@@ -72,11 +76,7 @@ Several FR controllers of one domain share a Blueprint from `<domain>_blueprint.
 | FR-24 Settlement reminders (v2.0) | Haneen | `payment_reminder_model.py`, `ReminderRepository` | `shared/_fr24_settlement_reminders_view.html`, `notifications/_fr24_payment_reminders_view.html` | `shared/fr24_settlement_reminders_controller.py` |
 | FR-25 Activity log (v2.0) | Haneen | `shared_activity_model.py`, `ActivityRepository` | `shared/_fr25_activity_log_view.html` | `shared/fr25_activity_log_controller.py` |
 
-## Phase 5 delivery
-
-All **20 functional requirements (FR-01 to FR-20)** are implemented. **NFR-01 to NFR-05** are verified (`docs/testing/`). The project has **176 automated tests** (83% line coverage), a **Dockerfile + docker-compose**, and a **GitHub Actions** pipeline that runs the tests and builds and checks the Docker image on every push and pull request.
-
-## Project structure (MVC)
+## Project structure
 
 ```
 .github/workflows/ci.yml  CI: tests (pytest + coverage), then Docker build + smoke test
@@ -130,15 +130,35 @@ Full guide and common errors: [`deployment/README.md`](deployment/README.md).
 ## Tests
 
 ```bash
-pytest                                # from the project root; uses create_app("testing"): SQLite in memory
+pytest                                # from the project root; create_app("testing") uses SQLite in memory
 pytest --cov=controllers --cov=repositories --cov-fail-under=80   # the Bonus 3 gate used in CI
 ```
+
+## GitHub workflow
+
+Every member worked on their own branches and merged them into `main` through pull requests. **No branch is deleted.**
+
+| Stage | Branches → pull requests |
+|---|---|
+| Phase 4 | `mohammed/accounts-history` (#19, #20, #64), `mohammed/project-docs` (#21), `jumana/personal-expenses`, `jumana/fr07-categories` (#22), `haneen/shared-expenses` (Haneen's #23) |
+| Phase 5 | `mohammed/phase5-analytics-devops` (#68), `jumana/phase5-budgets` (#67), `haneen/phase5-settlements-notifications` (#66) |
+| Bonus | `bonus/app-factory` (#70), `bonus/blueprints` (#71), `bonus/repository-pattern` (#72), `bonus/design-patterns` (#73), `bonus/req-evolution-account` (#74), `bonus/req-evolution-export-recurring` (#75), `bonus/req-evolution-reminders-activity` (#65), `bonus/test-coverage` (#76), `bonus/docs-v2` (#69, #77) |
+| MVC file names | `mohammed/mvc-file-names` (#79), `jumana/mvc-file-names` (#80), `haneen/mvc-file-names` (#81), `mohammed/mvc-docs` (#82) |
+
+From Phase 5 on, every pull request passed the CI checks (tests + Docker) before it was merged.
 
 ## Documents
 
 - [Software Requirements Specification (Phase 2)](docs/CSAI_203_Phase2_SRS_Finpact%20_V1.pdf)
 - [Software Design Specification (Phase 3)](docs/CSAI_203_Finpact_SDS_Phase3_s.pdf)
 - [Phase 4 report](docs/CSAI203_Phase4_FinPact_Final_202300888.pdf)
-- [Final Report (Phase 5)](docs/FinalReport.pdf)
-- [SRS v2.0 (bonus)](docs/CSAI203_SRS_v2_FinPact_Final_202300888.pdf) · [Design Document v2.0 (bonus)](docs/CSAI203_Design_v2_FinPact_Final_202300888.pdf) · [Bonus Report](docs/CSAI203_BonusReport_FinPact_Final_202300888.pdf)
+- [Final Report (Phase 5)](docs/FinalReport.pdf) ([Word version](docs/FinalReport.docx))
 - [NFR testing evidence](docs/testing/)
+- Bonus: [SRS v2.0](docs/CSAI203_SRS_v2_FinPact_Final_202300888.pdf) · [Design Document v2.0](docs/CSAI203_Design_v2_FinPact_Final_202300888.pdf) · [Bonus Report](docs/CSAI203_BonusReport_FinPact_Final_202300888.pdf) · [UML sources](docs/bonus/diagrams/)
+
+## Submission packages
+
+Both packages are built from `main`, so their code is identical to this repository:
+
+- **Phase 5** (`FinPact_Final_Phase5.zip`): the whole repository except the bonus documents (Bonus Report, SRS v2.0, Design v2.0 and `docs/bonus/`), as the course asks.
+- **Bonus** (`CSAI203_Bonus_FinPact_Final_202300888.zip`): the whole repository, with the Bonus Report, SRS v2.0 and Design v2.0 also at the top level.
