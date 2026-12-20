@@ -11,10 +11,11 @@ from controllers.access_guard import get_member_or_404
 from controllers.shared.fr12_payments_controller import payment_form_for
 from controllers.shared.fr20_settlements_controller import settlement_form_for, settlements_newest_first
 from controllers.shared.fr24_settlement_reminders_controller import debtors_for
+from controllers.shared.fr25_activity_log_controller import activity_for
 from controllers.shared.shared_blueprint import ActionForm, shared_expenses_bp
 from models import balances_model as balances
 from models.shared_expense_model import SharedExpense
-from repositories import ActivityRepository, SharedExpenseRepository
+from repositories import SharedExpenseRepository
 
 
 # --------------------------------------------------------------------------- list / create
@@ -45,7 +46,7 @@ def detail(shared_id):
     settle_form = settlement_form_for(bill, nets, names)  # FR-20
     settlements = settlements_newest_first(bill)
     debtors = debtors_for(bill, nets, names)  # FR-24
-    activity = ActivityRepository().for_bill(bill.sharedExpenseId)  # FR-25, newest first
+    activity = activity_for(bill)  # FR-25, newest first
     return render_template("shared/fr13_shared_expense_detail_view.html", bill=bill, nets=nets, names=names,
                            settle_form=settle_form, settlements=settlements, debtors=debtors,
                            activity=activity, action_form=ActionForm(),
