@@ -61,7 +61,7 @@ def index():
     ) + sum(1 for reminder in reminders if not reminder.isRead)
 
     return render_template(
-        "notifications/index.html",
+        "notifications/fr17_budget_warnings_view.html",
         notifications=notifications,
         reminders=reminders,
         unread_count=unread_count,
