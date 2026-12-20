@@ -29,6 +29,6 @@ jobs:
         run: docker build -t finpact:ci .
       - name: Verify image starts and serves the login page
         run: |
-          docker run -d -p 5000:5000 -e SECRET_KEY=ci --name web finpact:ci
+          docker run -d -p 5000:5000 -e SECRET_KEY=ci -e FLASK_CONFIG=production --name web finpact:ci
           for i in $(seq 1 20); do curl -k -fs https://localhost:5000/auth/login >/dev/null && exit 0; sleep 2; done
           docker logs web; exit 1
