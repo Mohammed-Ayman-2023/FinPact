@@ -31,7 +31,7 @@ def end_stale_sessions():
 
 
 def _render(profile_form=None, password_form=None, status=200):
-    return render_template("auth/profile.html",
+    return render_template("auth/fr21_account_settings_view.html",
                            profile_form=profile_form or ProfileForm(name=current_user.name),
                            password_form=password_form or ChangePasswordForm()), status
 
