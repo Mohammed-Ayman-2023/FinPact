@@ -1,8 +1,18 @@
-{% extends "base.html" %}
-{% block title %}Dashboard · FinPact{% endblock %}
+{# Dashboard (VIEW). Owner: Mohammed Ayman. Each card is a separate template owned by its feature. #}
+{% extends "base.html" %}{% block title %}Dashboard{% endblock %}
 {% block content %}
-<div class="card shadow-sm"><div class="card-body">
-  <h1 class="h3">Welcome to FinPact</h1>
-  <p class="mb-0">Your dashboard will show your balances and recent activity here.</p>
-</div></div>
+<div class="d-flex flex-wrap justify-content-between align-items-center mb-3 gap-2">
+  <h1 class="h3 mb-0">Hello, {{ current_user.name.split()[0] }}</h1>
+  <div>
+    {% if 'expenses.add_expense' in features %}<a class="btn btn-primary" href="{{ url_for('expenses.add_expense') }}"><i class="bi bi-plus-lg"></i> Add expense</a>{% endif %}
+    {% if 'shared_expenses.create' in features %}<a class="btn btn-outline-primary" href="{{ url_for('shared_expenses.create') }}"><i class="bi bi-people"></i> New shared expense</a>{% endif %}
+  </div>
+</div>
+
+<div class="row g-3">
+  {% if 'history.index' in features %}{% include "dashboard/_spending.html" %}{% endif %}
+  {% if 'shared_expenses.index' in features %}{% include "dashboard/_shared_balances.html" ignore missing %}{% endif %}
+  {% if 'budgets.index' in features %}{% include "dashboard/_budget.html" ignore missing %}{% endif %}
+  {% if 'notifications.index' in features %}{% include "dashboard/_notifications.html" ignore missing %}{% endif %}
+</div>
 {% endblock %}

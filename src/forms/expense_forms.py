@@ -10,7 +10,7 @@ from wtforms.validators import (
     ValidationError,
 )
 
-from src.models.category import ExpenseCategory
+from models.category import ExpenseCategory
 
 
 def category_choices():
