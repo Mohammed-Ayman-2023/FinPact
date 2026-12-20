@@ -14,8 +14,9 @@ from flask import (
 from flask_login import login_required, current_user
 from sqlalchemy.exc import SQLAlchemyError
 
-from extensions import db
-from models import Category, PersonalExpense
+from repositories import ExpenseRepository
+from models import PersonalExpense
+from repositories import CategoryRepository
 from forms.expense_forms import (
     PersonalExpenseForm,
     DeleteExpenseForm,
@@ -37,10 +38,16 @@ def load_category_choices(form):
     form.categoryId.choices = category_choices()
 
 
+expense_repo = ExpenseRepository()
+
+
 def get_owned_expense(expense_id):
     """Return an expense only if it belongs to the current user."""
 
-    expense = db.get_or_404(PersonalExpense, expense_id)
+    expense = expense_repo.get(expense_id)
+
+    if expense is None:
+        abort(404)
 
     if expense.userId != current_user.userId:
         abort(403)
@@ -59,7 +66,7 @@ def create_personal_expense(data, user_id):
         categoryId=data["categoryId"]
     )
 
-    db.session.add(expense)
+    expense_repo.add(expense)
 
     return expense
 
@@ -91,7 +98,7 @@ def flash_budget_notifications(notifications):
 @login_required
 def get_categories():
 
-    categories = Category.all_ordered()
+    categories = CategoryRepository().all_ordered()
 
     return jsonify([
         category.to_dict()
@@ -120,14 +127,14 @@ def add_expense():
                 current_user.userId
             )
 
-            db.session.flush()
+            expense_repo.flush()
 
             notifications = refresh_budget_warnings(
                 current_user.userId,
                 expense.date.strftime("%Y-%m")
             )
 
-            db.session.commit()
+            expense_repo.commit()
 
             flash("Expense added successfully!", "success")
             flash_budget_notifications(notifications)
@@ -135,7 +142,7 @@ def add_expense():
             return redirect(url_for("history.index"))
 
         except (SQLAlchemyError, ValueError):
-            db.session.rollback()
+            expense_repo.rollback()
 
             flash(
                 "An error occurred while saving the expense.",
@@ -173,7 +180,7 @@ def edit_expense(expense_id):
             ).strip() or None
             expense.categoryId = form.categoryId.data
 
-            db.session.flush()
+            expense_repo.flush()
 
             new_period = expense.date.strftime("%Y-%m")
 
@@ -183,7 +190,7 @@ def edit_expense(expense_id):
                 new_period
             )
 
-            db.session.commit()
+            expense_repo.commit()
 
             flash("Expense updated successfully!", "success")
             flash_budget_notifications(notifications)
@@ -191,7 +198,7 @@ def edit_expense(expense_id):
             return redirect(url_for("history.index"))
 
         except (SQLAlchemyError, ValueError):
-            db.session.rollback()
+            expense_repo.rollback()
 
             flash(
                 "An error occurred while updating the expense.",
@@ -248,21 +255,21 @@ def delete_expense(expense_id):
     try:
         affected_period = expense.date.strftime("%Y-%m")
 
-        db.session.delete(expense)
-        db.session.flush()
+        expense_repo.delete(expense)
+        expense_repo.flush()
 
         notifications = refresh_budget_warnings(
             current_user.userId,
             affected_period
         )
 
-        db.session.commit()
+        expense_repo.commit()
 
         flash("Expense deleted successfully!", "success")
         flash_budget_notifications(notifications)
 
     except (SQLAlchemyError, ValueError):
-        db.session.rollback()
+        expense_repo.rollback()
 
         flash(
             "An error occurred while deleting the expense.",

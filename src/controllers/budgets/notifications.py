@@ -11,13 +11,12 @@ from flask import (
 )
 from flask_login import login_required, current_user
 from flask_wtf import FlaskForm
-from sqlalchemy import select
 from sqlalchemy.exc import SQLAlchemyError
 
-from extensions import db
-from models.budget import Budget
-from models.budget_notification import BudgetNotification
+from repositories import NotificationRepository
 
+
+notification_repo = NotificationRepository()
 
 notifications_bp = Blueprint(
     "notifications",
@@ -34,20 +33,12 @@ class NotificationActionForm(FlaskForm):
 def get_user_notification(notification_id):
     """Return a notification only if it belongs to the current user."""
 
-    notification = db.session.get(
-        BudgetNotification,
-        notification_id
-    )
+    notification = notification_repo.get(notification_id)
 
     if notification is None:
         abort(404)
 
-    budget = db.session.get(
-        Budget,
-        notification.budgetId
-    )
-
-    if budget is None or budget.userId != current_user.userId:
+    if notification_repo.owner_id(notification) != current_user.userId:
         abort(403)
 
     return notification
@@ -58,18 +49,7 @@ def get_user_notification(notification_id):
 @login_required
 def index():
 
-    notifications = db.session.scalars(
-        select(BudgetNotification)
-        .join(
-            Budget,
-            BudgetNotification.budgetId == Budget.budgetId
-        )
-        .where(Budget.userId == current_user.userId)
-        .order_by(
-            BudgetNotification.createdAt.desc(),
-            BudgetNotification.notificationId.desc()
-        )
-    ).all()
+    notifications = notification_repo.list_for_user(current_user.userId)
 
     form = NotificationActionForm()
 
@@ -107,12 +87,12 @@ def mark_read(notification_id):
 
     try:
         notification.isRead = True
-        db.session.commit()
+        notification_repo.commit()
 
         flash("Notification marked as read.", "success")
 
     except SQLAlchemyError:
-        db.session.rollback()
+        notification_repo.rollback()
         flash(
             "An error occurred while updating the notification.",
             "danger"
@@ -135,27 +115,17 @@ def mark_all_read():
         abort(400)
 
     try:
-        notifications = db.session.scalars(
-            select(BudgetNotification)
-            .join(
-                Budget,
-                BudgetNotification.budgetId == Budget.budgetId
-            )
-            .where(
-                Budget.userId == current_user.userId,
-                BudgetNotification.isRead.is_(False)
-            )
-        ).all()
+        notifications = notification_repo.unread_for_user(current_user.userId)
 
         for notification in notifications:
             notification.isRead = True
 
-        db.session.commit()
+        notification_repo.commit()
 
         flash("All notifications marked as read.", "success")
 
     except SQLAlchemyError:
-        db.session.rollback()
+        notification_repo.rollback()
         flash(
             "An error occurred while updating notifications.",
             "danger"
@@ -169,8 +139,6 @@ def inject_unread_count():
     """FR-17: unread count for the navbar badge on every page."""
     from flask_login import current_user
 
-    from models.budget_notification import BudgetNotification
-
     if current_user.is_authenticated:
-        return {"nav_unread_count": BudgetNotification.unread_count(current_user.userId)}
+        return {"nav_unread_count": notification_repo.unread_count(current_user.userId)}
     return {"nav_unread_count": 0}
