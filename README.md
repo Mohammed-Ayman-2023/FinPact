@@ -22,7 +22,52 @@ FinPact helps students track their personal spending and split shared bills (ren
 
 Built with **Python 3.12, Flask 3, MySQL 8, SQLAlchemy, Jinja2, Bootstrap 5 and Chart.js**, following the **MVC** pattern from our SDS.
 
-## Status — Final Delivery (Phase 5)
+## Status — Bonus (SRS v2.0)
+
+This is the **bonus state** of the repository (branches `bonus/...`). On top of the Phase 5 delivery it adds:
+
+| Bonus item | Where in the code |
+|---|---|
+| 1A Blueprints in domain sub-packages | `src/controllers/{auth,expenses,shared,budgets,insights}/` + `register_blueprints()` |
+| 1B Application factory `create_app(config_name)` | `src/app.py`, `src/config.py` (Development / Testing / Production), `src/wsgi.py` |
+| 1C Repository layer | `src/repositories/` — controllers never import `db` (checked by `tests/test_architecture.py`) |
+| 1D Strategy + Adapter | `src/patterns/split_strategy.py` (bill splitting), `src/patterns/password_hasher.py` (Flask-Bcrypt) |
+| 2 Five new FRs (FR-21 – FR-25) | profile & password, CSV export, recurring expenses, settlement reminders, activity log |
+| 3 test_client suite + ≥ 80 % coverage in CI | `.github/workflows/ci.yml` (`--cov=controllers --cov=repositories --cov-fail-under=80`) |
+
+Documents: [SRS v2.0](docs/CSAI203_SRS_v2_TeamXX_202300888.pdf), [Design Document v2.0](docs/CSAI203_Design_v2_TeamXX_202300888.pdf), [Bonus Report](docs/CSAI203_BonusReport_TeamXX_202300888.pdf), [UML sources](docs/bonus/diagrams/).
+
+## Every functional requirement by MVC layer
+
+| FR | Owner | Model (`src/models`, `src/repositories`) | View (`src/templates`) | Controller (`src/controllers`, `src/forms`) |
+|---|---|---|---|---|
+| FR-01 Register | Mohammed | `user.py`, `UserRepository` | `auth/register.html` | `auth/routes.py`, `auth_forms.py` |
+| FR-02 Log in / out | Mohammed | `user.py` | `auth/login.html` | `auth/routes.py` |
+| FR-03 Add expense | Jumana | `personal_expense.py` | `expenses/add.html` | `expenses/routes.py`, `expense_forms.py` |
+| FR-04 Edit expense | Jumana | `personal_expense.py` | `expenses/edit.html` | `expenses/routes.py` |
+| FR-05 Delete expense | Jumana | `personal_expense.py` | `expenses/delete.html` | `expenses/routes.py` |
+| FR-06 History | Mohammed | `ExpenseRepository` | `expenses/history.html` | `expenses/history.py` |
+| FR-07 Categories | Jumana | `category.py`, `CategoryRepository` | category selects | `expenses/routes.py` |
+| FR-08 Search & filter | Mohammed | `ExpenseRepository` | `expenses/history.html` | `expenses/history.py`, `filter_form.py` |
+| FR-09 Create shared expense | Haneen | `shared_expense.py`, `SharedExpenseRepository` | `shared/form.html` | `shared/routes.py`, `shared_expense_forms.py` |
+| FR-10 Participants | Haneen | `shared_expense.py` | `shared/form.html`, `shared/detail.html` | `shared/routes.py` |
+| FR-11 Split bill | Haneen | `split.py`, `patterns/split_strategy.py` | `shared/form.html`, `static/js/shared_form.js` | `shared/routes.py` |
+| FR-12 Payments & debts | Haneen | `payment.py`, `balances.py` | `shared/detail.html` | `shared/routes.py` |
+| FR-13 Shared history | Haneen | `shared_expense.py` | `shared/list.html` | `shared/routes.py` |
+| FR-14 Monthly budget | Jumana | `budget.py`, `BudgetRepository` | `budgets/index.html`, `budgets/set.html` | `budgets/routes.py`, `budget_forms.py` |
+| FR-15 Category limits | Jumana | `category_budget_limit.py`, `LimitRepository` | `budgets/limits.html` | `budgets/routes.py` |
+| FR-16 Budget usage | Jumana | `budget_monitor.py` | `dashboard/_budget.html`, `budgets/index.html` | `budgets/routes.py`, `insights/dashboard.py` |
+| FR-17 Warnings | Jumana | `budget_notification.py`, `budget_warnings.py`, `NotificationRepository` | `notifications/index.html` | `budgets/notifications.py` |
+| FR-18 Analytics | Mohammed | `spending_analytics.py` | `analytics/index.html` | `insights/analytics.py` |
+| FR-19 Trends | Haneen | `spending_trends.py` | `trends/index.html` | `insights/trends.py` |
+| FR-20 Settlements | Haneen | `settlement.py`, `SettlementRepository` | `shared/detail.html` | `shared/routes.py` |
+| FR-21 Account settings (v2.0) | Mohammed | `user.py`, `UserRepository`, `patterns/password_hasher.py` | `auth/profile.html` | `auth/account.py`, `auth_forms.py` |
+| FR-22 CSV export (v2.0) | Jumana | `ExpenseRepository` | `expenses/history.html` (button) | `expenses/export.py` |
+| FR-23 Recurring expenses (v2.0) | Jumana | `recurring_expense.py`, `RecurringRepository` | `recurring/index.html`, `recurring/add.html` | `expenses/recurring.py`, `recurring_expense_forms.py` |
+| FR-24 Settlement reminders (v2.0) | Haneen | `payment_reminder.py`, `ReminderRepository` | `shared/detail.html`, `notifications/index.html` | `shared/routes.py`, `budgets/notifications.py` |
+| FR-25 Activity log (v2.0) | Haneen | `shared_activity.py`, `ActivityRepository` | `shared/detail.html` | `shared/routes.py` |
+
+## Phase 5 delivery
 
 All **20 functional requirements (FR-01 to FR-20)** are implemented. **NFR-01 to NFR-05** are verified (`docs/testing/`). The project has **176 automated tests** (83% line coverage), a **Dockerfile + docker-compose**, and a **GitHub Actions** pipeline that runs the tests and builds and checks the Docker image on every push and pull request.
 
@@ -33,13 +78,16 @@ All **20 functional requirements (FR-01 to FR-20)** are implemented. **NFR-01 to
 Dockerfile, docker-compose.yml, .dockerignore
 docs/                     SRS, SDS, Phase 4 report, Final Report, testing evidence (docs/testing/)
 src/
-  app.py                  create_app(): config, extensions, Blueprints, error pages, `init-db` command
-  config.py               Config (MySQL) and TestConfig (SQLite in memory)
-  extensions.py           db, bcrypt, csrf, login manager, server-side sessions
-  models/                 MODEL       users, expenses, categories, budgets, limits, notifications,
-                                      shared expenses, payments, settlements, analytics, trends
-  controllers/            CONTROLLER  auth, dashboard, expenses, history, shared_expenses, budgets,
-                                      notifications, analytics, trends, access_guard
+  app.py                  create_app(config_name): config, extensions, Blueprints, error pages, `init-db`
+  wsgi.py                 server / Docker entry point: create_app(FLASK_CONFIG)
+  config.py               DevelopmentConfig, TestingConfig (SQLite in memory), ProductionConfig
+  extensions.py           db, bcrypt, csrf, login manager, server-side sessions (bound in create_app)
+  models/                 MODEL       entities and business rules (users, expenses, budgets, shared
+                                      expenses, payments, settlements, reminders, activity log, ...)
+  repositories/           REPOSITORY  every query and commit the controllers need (Bonus 1C)
+  patterns/               Strategy (split rules) and Adapter (password hashing) (Bonus 1D)
+  controllers/            CONTROLLER  Blueprints in domain sub-packages (Bonus 1A):
+                                      auth/ expenses/ shared/ budgets/ insights/ + access_guard
   forms/                  input validation (WTForms + CSRF)
   templates/              VIEW        Jinja2 pages per feature
   static/                 CSS, JS, Bootstrap and Chart.js (bundled, works offline)
@@ -77,8 +125,8 @@ Full guide and common errors: [`deployment/README.md`](deployment/README.md).
 ## Tests
 
 ```bash
-pytest                                # from the project root; SQLite in memory, MySQL not needed
-pytest --cov=src --cov-report=term    # with coverage
+pytest                                # from the project root; uses create_app("testing"): SQLite in memory
+pytest --cov=controllers --cov=repositories --cov-fail-under=80   # the Bonus 3 gate used in CI
 ```
 
 ## Documents
@@ -87,4 +135,5 @@ pytest --cov=src --cov-report=term    # with coverage
 - [Software Design Specification (Phase 3)](docs/CSAI_203_Finpact_SDS_Phase3_s.pdf)
 - [Phase 4 report](docs/CSAI203_Phase4_TeamXX_202300888.pdf)
 - [Final Report (Phase 5)](docs/FinalReport.pdf)
+- [SRS v2.0 (bonus)](docs/CSAI203_SRS_v2_TeamXX_202300888.pdf) · [Design Document v2.0 (bonus)](docs/CSAI203_Design_v2_TeamXX_202300888.pdf) · [Bonus Report](docs/CSAI203_BonusReport_TeamXX_202300888.pdf)
 - [NFR testing evidence](docs/testing/)
