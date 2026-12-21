@@ -1,0 +1,7 @@
+4000 measured requests (5020 with setup) in 109.8 s; setup errors: 0
+operation                    n  mean s  median   p95 s   max s errors  result
+Dashboard                 1000   0.292   0.284   0.413   0.591      0  PASS
+FR-03 save expense        1000   0.312   0.311   0.424   0.585      0  PASS
+FR-06 view history        1000   0.176   0.171   0.268   0.546      0  PASS
+FR-13 shared details      1000   0.157   0.151   0.247   0.455      0  PASS
+NFR-01 verdict: PASS (p95 limit 3 s, 0% errors)
