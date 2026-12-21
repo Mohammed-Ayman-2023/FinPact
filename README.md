@@ -97,7 +97,7 @@ src/
   templates/              VIEW        Jinja2 views, one frNN_<name>_view.html (or _frNN partial) per FR
   static/                 CSS, JS, Bootstrap and Chart.js (bundled, works offline)
   database/               schema.sql, seed.sql, runner.py
-tests/                    pytest suite, performance/ (NFR-01), compat/ (NFR-05)
+tests/                    pytest suite, performance/ (NFR-01 JMeter plan and results), compat/ (NFR-05)
 deployment/               run guide and database setup scripts
 requirements.txt  .env.example  pytest.ini
 ```
@@ -153,8 +153,9 @@ From Phase 5 on, every pull request passed the CI checks (tests + Docker) before
 - [Software Design Specification (Phase 3)](docs/CSAI_203_Finpact_SDS_Phase3_s.pdf)
 - [Phase 4 report](docs/CSAI203_Phase4_FinPact_Final_202300888.pdf)
 - [Final Report (Phase 5)](docs/FinalReport.pdf) ([Word version](docs/FinalReport.docx))
+- NFR-01 load test: [Apache JMeter plan](tests/performance/nfr01_test_plan.jmx) and [results](docs/testing/NFR-01_performance.md)
 - [NFR testing evidence](docs/testing/)
-- Bonus: [SRS v2.0](docs/CSAI203_SRS_v2_FinPact_Final_202300888.pdf) · [Design Document v2.0](docs/CSAI203_Design_v2_FinPact_Final_202300888.pdf) · [Bonus Report](docs/CSAI203_BonusReport_FinPact_Final_202300888.pdf) · [UML sources](docs/bonus/diagrams/)
+- Bonus: [SRS v2.0](docs/CSAI203_SRS_v2_FinPact_Final_202300888.pdf) · [Design Document v2.0](docs/CSAI203_Design_v2_FinPact_Final_202300888.pdf) · [Bonus Report](docs/CSAI203_BonusReport_FinPact_Final_202300888.pdf) · [draw.io diagrams](docs/diagrams/)
 
 ## Submission packages
 
