@@ -1,4 +1,4 @@
-# Bonus diagrams (SRS v2.0 and Design Document v2.0)
+# Diagrams used in SRS v2.0 and Design Document v2.0
 
 | File | What it shows | Source |
 |---|---|---|

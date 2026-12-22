@@ -11,7 +11,7 @@
 - Every destructive action asks for confirmation: the delete expense page, remove participant, settlement confirm/reject.
 - Every invalid input shows a message next to the field.
 
-> The sessions must be run by the team with real classmates. The table below is filled in by the facilitator (Jumana). Do not fill it with invented numbers.
+> **Status: not run yet.** This is the test plan. The results table stays empty until sessions with real users are recorded.
 
 ## Tasks
 1. Register and log in.
@@ -23,7 +23,7 @@
 7. Set a monthly budget of 3,000 EGP and a Food limit of 1,000 EGP.
 8. Read: "How much of your Food limit is left?" and "Who owes whom?"
 
-## Results (fill in)
+## Results
 | Participant | T1 | T2 (s) | T3 | T4 | T5 (s) | T6 | T7 | T8 correct? | Notes |
 |---|---|---|---|---|---|---|---|---|---|
 | P1 | | | | | | | | | |
