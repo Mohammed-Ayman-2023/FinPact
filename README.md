@@ -9,6 +9,7 @@
 ![Flask 3](https://img.shields.io/badge/Flask-3-000000?logo=flask&logoColor=white)
 ![MySQL 8](https://img.shields.io/badge/MySQL-8-4479A1?logo=mysql&logoColor=white)
 ![Docker](https://img.shields.io/badge/Docker-ready-2496ED?logo=docker&logoColor=white)
+[![License: MIT](https://img.shields.io/badge/License-MIT-green)](LICENSE)
 
 [Quick start](#quick-start) · [Features](#features) · [Architecture](#architecture) · [Testing](#testing) · [Documentation](docs/README.md)
 
@@ -172,3 +173,7 @@ FinPact was built for CSAI 203, Introduction to Software Engineering, at Zewail 
 ## Contributing
 
 Found a bug or have an idea? [Open an issue](https://github.com/Mohammed-Ayman-2023/FinPact/issues). For code changes, fork the repository, create a branch, add a test, and open a pull request. CI must pass before it is merged.
+
+## License
+
+FinPact is released under the [MIT License](LICENSE). The bundled copies of Bootstrap, Bootstrap Icons and Chart.js are also MIT-licensed, and their license files are in `src/static/vendor/`.
