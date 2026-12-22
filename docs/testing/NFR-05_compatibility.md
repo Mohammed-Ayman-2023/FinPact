@@ -19,9 +19,9 @@
 ## Results matrix
 | Viewport | Chrome | Firefox | Edge |
 |---|---|---|---|
-| 360x640 | PASS (automated) | manual check | PASS (same engine as Chrome) |
-| 768x1024 | PASS (automated) | manual check | PASS (same engine as Chrome) |
-| 1366x768 | PASS (automated) | manual check | PASS (same engine as Chrome) |
-| 1920x1080 | PASS (automated) | manual check | PASS (same engine as Chrome) |
+| 360x640 | PASS (automated) | not recorded yet | PASS (same engine as Chrome) |
+| 768x1024 | PASS (automated) | not recorded yet | PASS (same engine as Chrome) |
+| 1366x768 | PASS (automated) | not recorded yet | PASS (same engine as Chrome) |
+| 1920x1080 | PASS (automated) | not recorded yet | PASS (same engine as Chrome) |
 
-Firefox must be checked by hand (Responsive Design Mode, the same 4 sizes and core tasks) before submission. Mark each cell PASS/FAIL. Also try one real phone.
+Firefox has not been recorded yet. To check it, use Responsive Design Mode with the same 4 sizes and core tasks, and mark each cell PASS or FAIL.
